@@ -46,8 +46,7 @@ export function useWatchProgress({
   const activeVideoRef = useRef<VideoIdentity>({ mediaId, episodeId, src });
   const activeSessionRef = useRef<WatchSession | null>(null);
 
-  const [sessionError, setSessionError] =
-    useState<string | null>(null);
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const playStartRef = useRef<number | null>(null);
   const isResettingRef = useRef(false);
   const restoreRef = useRef<RestoreState | null>(null);
@@ -233,9 +232,7 @@ export function useWatchProgress({
   };
 
   // Refresh Signed URL bukan sesi pemutaran baru.
-  const suspendForRefresh = (
-    video: HTMLVideoElement,
-  ): boolean => {
+  const suspendForRefresh = (video: HTMLVideoElement): boolean => {
     const ready = isRestoreReady(video);
 
     playStartRef.current = null;
@@ -244,9 +241,7 @@ export function useWatchProgress({
     return ready;
   };
 
-  const restoreAfterRefresh = (
-    video: HTMLVideoElement,
-  ): boolean => {
+  const restoreAfterRefresh = (video: HTMLVideoElement): boolean => {
     if (!isCurrentVideo(video)) return false;
 
     if (activeSessionRef.current?.status === "blocked") {

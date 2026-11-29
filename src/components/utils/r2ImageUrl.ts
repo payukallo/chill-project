@@ -1,8 +1,15 @@
-const R2_IMAGES_PUBLIC_URL = "https://pub-d8b01ec688d74fb99fb239f70969af65.r2.dev";
+const R2_IMAGES_PUBLIC_URL =
+  "https://pub-d8b01ec688d74fb99fb239f70969af65.r2.dev";
 
 const IMAGE_EXTENSIONS = new Set([
-  "jpg", "jpeg", "png", "webp",
-  "avif", "svg", "gif", "ico",
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "avif",
+  "svg",
+  "gif",
+  "ico",
 ]);
 
 export function resolveImageUrl<T extends string | null | undefined>(
@@ -33,23 +40,17 @@ export function resolveImageUrl<T extends string | null | undefined>(
     return value;
   }
 
-  const extension =
-    key.split(".").pop()?.toLowerCase();
+  const extension = key.split(".").pop()?.toLowerCase();
 
   if (!extension || !IMAGE_EXTENSIONS.has(extension)) {
     return value;
   }
 
-  if (
-    key.split("/").some(
-      part => !part || part === "." || part === ".."
-    )
-  ) {
+  if (key.split("/").some((part) => !part || part === "." || part === "..")) {
     return value;
   }
 
-  return (
-    R2_IMAGES_PUBLIC_URL + "/" +
-    key.split("/").map(encodeURIComponent).join("/")
-  ) as T;
+  return (R2_IMAGES_PUBLIC_URL +
+    "/" +
+    key.split("/").map(encodeURIComponent).join("/")) as T;
 }

@@ -1,9 +1,8 @@
 const db = require("../db");
 const {
   acquireCleanupLock,
-  protectCatalogUploads
+  protectCatalogUploads,
 } = require("../services/r2CleanupSafetyService");
-
 
 // Mengubah durasi teks menjadi angka menit
 const parseDuration = (duration) => {

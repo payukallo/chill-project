@@ -107,9 +107,7 @@ const getPlayback = async (req, res, next) => {
     // PLAYBACK ACCESS GRANTED
     // ========================================
 
-    const videoUrl = await r2StorageService.getSignedVideoUrl(
-      media.video_url,
-    );
+    const videoUrl = await r2StorageService.getSignedVideoUrl(media.video_url);
 
     return res.status(200).json({
       message: "Akses pemutaran diizinkan",

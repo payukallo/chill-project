@@ -37,7 +37,11 @@ export default function MoviesPage() {
   // CONTINUE WATCHING KHUSUS FILM
   // ========================================
 
-  const { continueMovies, history, loading: continueLoading } = useContinueWatching({
+  const {
+    continueMovies,
+    history,
+    loading: continueLoading,
+  } = useContinueWatching({
     movies: allMovies,
     series: [],
   });

@@ -164,7 +164,6 @@ export function MovieForm({
         beginUpload={beginUpload}
       />
 
-
       {/* INFORMASI TAMBAHAN */}
       <label htmlFor="film-maker">Nama Sutradara</label>
       <input
@@ -242,7 +241,11 @@ export function MovieForm({
       </button>
 
       {editingId !== null && (
-        <button type="button" onClick={resetForm} disabled={saving || uploading}>
+        <button
+          type="button"
+          onClick={resetForm}
+          disabled={saving || uploading}
+        >
           Batal
         </button>
       )}

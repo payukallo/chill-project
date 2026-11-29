@@ -1,21 +1,10 @@
 import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
-
-
-
-
-
-
-
-
 import {
   ProtectedRoute,
   PublicRoute,
   AdminRoute,
 } from "../components/ProtectedRoute";
-
-
-
 
 // Route-based lazy loading
 const LoginPage = lazy(() => import("../pages/Login"));

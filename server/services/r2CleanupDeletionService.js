@@ -1,18 +1,13 @@
 const db = require("../db");
 
-const {
-  getUploadedObject,
-  deleteUploadObject
-} = require("./r2StorageService");
+const { getUploadedObject, deleteUploadObject } = require("./r2StorageService");
 
 const {
   acquireCleanupLock,
-  getUploadReference
+  getUploadReference,
 } = require("./r2CleanupSafetyService");
 
-const {
-  readReferences
-} = require("./r2CleanupService");
+const { readReferences } = require("./r2CleanupService");
 
 const MAX_BATCH = 10;
 
@@ -35,12 +30,8 @@ function isEligibleAge(value) {
 
   const age = Number(value);
 
-  return (
-    Number.isFinite(age) &&
-    age >= GRACE_SECONDS
-  );
+  return Number.isFinite(age) && age >= GRACE_SECONDS;
 }
-
 
 async function transaction(callback) {
   const connection = await db.getConnection();
@@ -65,22 +56,15 @@ async function transaction(callback) {
 function validateTarget(row) {
   let kind;
 
-  if (
-    row.bucket === process.env.R2_IMAGES_BUCKET
-  ) {
+  if (row.bucket === process.env.R2_IMAGES_BUCKET) {
     kind = "image";
-  } else if (
-    row.bucket === process.env.R2_VIDEOS_BUCKET
-  ) {
+  } else if (row.bucket === process.env.R2_VIDEOS_BUCKET) {
     kind = "video";
   } else {
     throw new Error("UNSAFE_DELETE_BUCKET");
   }
 
-  const reference = getUploadReference(
-    kind,
-    row.object_key
-  );
+  const reference = getUploadReference(kind, row.object_key);
 
   if (
     !reference ||
@@ -106,8 +90,9 @@ async function headObject(kind, key) {
 }
 
 async function prepareDeletion(target) {
-  return transaction(async connection => {
-    const [rows] = await connection.execute(`
+  return transaction(async (connection) => {
+    const [rows] = await connection.execute(
+      `
       SELECT *,
         TIMESTAMPDIFF(
           SECOND,
@@ -117,7 +102,9 @@ async function prepareDeletion(target) {
       FROM r2_cleanup_candidates
       WHERE bucket = ? AND object_key = ?
       FOR UPDATE
-    `, [target.bucket, target.object_key]);
+    `,
+      [target.bucket, target.object_key],
+    );
 
     const row = rows[0];
 
@@ -125,86 +112,85 @@ async function prepareDeletion(target) {
 
     if (
       row.status !== "deleting" &&
-      (
-        row.status !== "pending" ||
-        !isEligibleAge(row.age_seconds)
-      )
+      (row.status !== "pending" || !isEligibleAge(row.age_seconds))
     ) {
       return null;
     }
 
     const kind = validateTarget(row);
 
-    const references =
-      await readReferences(connection);
+    const references = await readReferences(connection);
 
-    const id = JSON.stringify([
-      row.bucket,
-      row.object_key
-    ]);
+    const id = JSON.stringify([row.bucket, row.object_key]);
 
     if (references.has(id)) {
       if (row.status === "deleting") {
         throw new Error("DELETING_OBJECT_REFERENCED");
       }
 
-      await connection.execute(`
+      await connection.execute(
+        `
         UPDATE r2_cleanup_candidates
         SET status = 'protected'
         WHERE bucket = ? AND object_key = ?
-      `, [row.bucket, row.object_key]);
+      `,
+        [row.bucket, row.object_key],
+      );
 
       return null;
     }
 
-    const object = await headObject(
-      kind,
-      row.object_key
-    );
+    const object = await headObject(kind, row.object_key);
 
     if (
       object &&
-      (
-        object.ETag !== row.object_etag ||
-        Number(object.ContentLength) !==
-          Number(row.size_bytes) ||
-        !isOldEnough(object.LastModified)
-      )
+      (object.ETag !== row.object_etag ||
+        Number(object.ContentLength) !== Number(row.size_bytes) ||
+        !isOldEnough(object.LastModified))
     ) {
       if (row.status === "deleting") {
         throw new Error("DELETING_OBJECT_CHANGED");
       }
 
-      await connection.execute(`
+      await connection.execute(
+        `
         UPDATE r2_cleanup_candidates
         SET status = 'protected'
         WHERE bucket = ? AND object_key = ?
-      `, [row.bucket, row.object_key]);
+      `,
+        [row.bucket, row.object_key],
+      );
 
       return null;
     }
 
-    await connection.execute(`
+    await connection.execute(
+      `
       UPDATE r2_cleanup_candidates
       SET status = 'deleting'
       WHERE bucket = ? AND object_key = ?
-    `, [row.bucket, row.object_key]);
+    `,
+      [row.bucket, row.object_key],
+    );
 
     return {
       ...row,
-      kind
+      kind,
     };
   });
 }
 
 async function finishDeletion(target) {
-  return transaction(async connection => {
-    const [rows] = await connection.execute(`
+  return transaction(async (connection) => {
+    const [rows] = await connection.execute(
+      `
       SELECT *
       FROM r2_cleanup_candidates
       WHERE bucket = ? AND object_key = ?
       FOR UPDATE
-    `, [target.bucket, target.object_key]);
+    `,
+      [target.bucket, target.object_key],
+    );
 
     const row = rows[0];
 
@@ -214,76 +200,61 @@ async function finishDeletion(target) {
 
     const kind = validateTarget(row);
 
-    const references =
-      await readReferences(connection);
+    const references = await readReferences(connection);
 
-    if (
-      references.has(JSON.stringify([
-        row.bucket,
-        row.object_key
-      ]))
-    ) {
+    if (references.has(JSON.stringify([row.bucket, row.object_key]))) {
       throw new Error("DELETE_REFERENCE_CONFLICT");
     }
 
-    const object = await headObject(
-      kind,
-      row.object_key
-    );
+    const object = await headObject(kind, row.object_key);
 
     if (object) {
       if (
         object.ETag !== row.object_etag ||
-        Number(object.ContentLength) !==
-          Number(row.size_bytes) ||
+        Number(object.ContentLength) !== Number(row.size_bytes) ||
         !isOldEnough(object.LastModified)
       ) {
         throw new Error("DELETE_METADATA_CONFLICT");
       }
 
-      await deleteUploadObject(
-        kind,
-        row.object_key
-      );
+      await deleteUploadObject(kind, row.object_key);
     }
 
-    const remaining = await headObject(
-      kind,
-      row.object_key
-    );
+    const remaining = await headObject(kind, row.object_key);
 
     if (remaining) {
       throw new Error("R2_DELETE_NOT_CONFIRMED");
     }
 
-    await connection.execute(`
+    await connection.execute(
+      `
       DELETE FROM r2_verified_uploads
       WHERE bucket = ? AND object_key = ?
-    `, [row.bucket, row.object_key]);
+    `,
+      [row.bucket, row.object_key],
+    );
 
-    await connection.execute(`
+    await connection.execute(
+      `
       UPDATE r2_cleanup_candidates
       SET status = 'deleted',
           deleted_at = UTC_TIMESTAMP(3),
           last_seen_at = UTC_TIMESTAMP(3)
       WHERE bucket = ? AND object_key = ?
-    `, [row.bucket, row.object_key]);
+    `,
+      [row.bucket, row.object_key],
+    );
 
     return true;
   });
 }
 
-async function deleteEligibleObjects({
-  dryRun = true
-} = {}) {
+async function deleteEligibleObjects({ dryRun = true } = {}) {
   if (typeof dryRun !== "boolean") {
     throw new Error("INVALID_DELETE_MODE");
   }
 
-  if (
-    !dryRun &&
-    process.env.R2_CLEANUP_DELETE_ENABLED !== "true"
-  ) {
+  if (!dryRun && process.env.R2_CLEANUP_DELETE_ENABLED !== "true") {
     throw new Error("AUTOMATIC_DELETE_DISABLED");
   }
 
@@ -306,22 +277,20 @@ async function deleteEligibleObjects({
     mode: dryRun ? "dry-run" : "delete",
     selected: targets.length,
     deleted: 0,
-    skipped: 0
+    skipped: 0,
   };
 
   if (dryRun) return report;
 
   for (const target of targets) {
-    const prepared =
-      await prepareDeletion(target);
+    const prepared = await prepareDeletion(target);
 
     if (!prepared) {
       report.skipped++;
       continue;
     }
 
-    const deleted =
-      await finishDeletion(prepared);
+    const deleted = await finishDeletion(prepared);
 
     if (deleted) {
       report.deleted++;
@@ -334,5 +303,5 @@ async function deleteEligibleObjects({
 }
 
 module.exports = {
-  deleteEligibleObjects
+  deleteEligibleObjects,
 };

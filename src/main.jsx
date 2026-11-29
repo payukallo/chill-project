@@ -42,5 +42,5 @@ function PageLoading() {
 createRoot(app).render(
   <Suspense fallback={<PageLoading />}>
     <RouterProvider router={router} />
-  </Suspense>
+  </Suspense>,
 );

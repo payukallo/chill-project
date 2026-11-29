@@ -17,10 +17,7 @@ export type WatchSession = {
   finishing: boolean;
 };
 
-function blockSession(
-  session: WatchSession,
-  error?: unknown,
-): void {
+function blockSession(session: WatchSession, error?: unknown): void {
   if (session.status === "blocked") return;
 
   session.status = "blocked";
@@ -32,18 +29,14 @@ function blockSession(
     const status = error.response?.status;
     const code = error.response?.data?.code;
 
-    if (
-      status === 403 &&
-      code === "PREMIUM_REQUIRED"
-    ) {
+    if (status === 403 && code === "PREMIUM_REQUIRED") {
       message =
         "Akses Premium tidak lagi tersedia. Periksa status langganan Anda.";
     } else if (status === 409) {
       message =
         "Sesi pemutaran tidak lagi valid atau telah digantikan oleh sesi lain.";
     } else if (status === 401) {
-      message =
-        "Sesi login tidak lagi valid. Silakan login kembali.";
+      message = "Sesi login tidak lagi valid. Silakan login kembali.";
     }
   }
 

@@ -279,7 +279,7 @@ const uploadProfileImage = async (req, res, next) => {
     const avatarUrl = await avatarStorage.replaceAvatar(
       userId,
       file.buffer,
-      file.mimetype
+      file.mimetype,
     );
 
     return res.status(200).json({

@@ -1,5 +1,4 @@
 const AppError = require("../utils/AppError");
-
 const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
 const MAX_READ_BYTES = 8 * 1024 * 1024;
 const MAX_REQUESTS = 128;
@@ -8,7 +7,7 @@ const PAGE_SIZE = 64 * 1024;
 function invalidVideo() {
   return new AppError(
     "Isi atau struktur file video tidak valid atau tidak didukung",
-    422
+    422,
   );
 }
 
@@ -37,10 +36,7 @@ function createReader(size, readBytes) {
 
     const data = await readBytes(offset, length);
 
-    if (
-      !Buffer.isBuffer(data) ||
-      data.length !== length
-    ) {
+    if (!Buffer.isBuffer(data) || data.length !== length) {
       throw new Error("INCOMPLETE_VIDEO_READ");
     }
 
@@ -63,16 +59,11 @@ function createReader(size, readBytes) {
       const index = Math.floor(pos / PAGE_SIZE);
       const data = await page(index);
       const start = pos % PAGE_SIZE;
-      const count = Math.min(
-        remaining,
-        data.length - start
-      );
+      const count = Math.min(remaining, data.length - start);
 
       ensure(count > 0);
 
-      chunks.push(
-        data.subarray(start, start + count)
-      );
+      chunks.push(data.subarray(start, start + count));
 
       pos += count;
       remaining -= count;
@@ -83,7 +74,7 @@ function createReader(size, readBytes) {
 
   return {
     read,
-    stats: () => ({ requests, bytesRead })
+    stats: () => ({ requests, bytesRead }),
   };
 }
 
@@ -115,7 +106,6 @@ async function mp4Boxes(reader, start, end) {
 
       size = Number(value);
       headerSize = 16;
-
     } else if (size === 0) {
       size = end - pos;
     }
@@ -127,7 +117,7 @@ async function mp4Boxes(reader, start, end) {
       type,
       start: pos + headerSize,
       end: pos + size,
-      payloadSize: size - headerSize
+      payloadSize: size - headerSize,
     });
 
     pos += size;
@@ -140,74 +130,54 @@ async function mp4Boxes(reader, start, end) {
 async function validateMp4(reader, size) {
   const root = await mp4Boxes(reader, 0, size);
 
-  const ftyp = root.filter(b => b.type === "ftyp");
-  const moov = root.filter(b => b.type === "moov");
+  const ftyp = root.filter((b) => b.type === "ftyp");
+  const moov = root.filter((b) => b.type === "moov");
 
   ensure(root[0]?.type === "ftyp");
   ensure(ftyp.length === 1);
   ensure(moov.length === 1);
 
-  ensure(
-    root.some(
-      b => b.type === "mdat" && b.payloadSize > 0
-    )
-  );
+  ensure(root.some((b) => b.type === "mdat" && b.payloadSize > 0));
 
   ensure(
     ftyp[0].payloadSize >= 8 &&
-    ftyp[0].payloadSize <= 4096 &&
-    ftyp[0].payloadSize % 4 === 0
+      ftyp[0].payloadSize <= 4096 &&
+      ftyp[0].payloadSize % 4 === 0,
   );
 
-  const brandData = await reader.read(
-    ftyp[0].start,
-    ftyp[0].payloadSize
-  );
+  const brandData = await reader.read(ftyp[0].start, ftyp[0].payloadSize);
 
-  const brands = [
-    brandData.toString("latin1", 0, 4)
-  ];
+  const brands = [brandData.toString("latin1", 0, 4)];
 
   for (let pos = 8; pos < brandData.length; pos += 4) {
-    brands.push(
-      brandData.toString("latin1", pos, pos + 4)
-    );
+    brands.push(brandData.toString("latin1", pos, pos + 4));
   }
 
   ensure(
-    brands.some(
-      brand => /^(isom|iso[2-9]|mp41|mp42|avc1|dash|M4V )$/
-        .test(brand)
-    )
+    brands.some((brand) =>
+      /^(isom|iso[2-9]|mp41|mp42|avc1|dash|M4V )$/.test(brand),
+    ),
   );
 
   ensure(
-    !brands.some(
-      brand => ["avif", "avis", "heic", "heix"].includes(brand)
-    )
+    !brands.some((brand) => ["avif", "avis", "heic", "heix"].includes(brand)),
   );
 
-  const movie = await mp4Boxes(
-    reader, moov[0].start, moov[0].end
-  );
+  const movie = await mp4Boxes(reader, moov[0].start, moov[0].end);
 
-  ensure(movie.some(b => b.type === "mvhd"));
+  ensure(movie.some((b) => b.type === "mvhd"));
 
   let videoTrack = false;
 
-  for (const track of movie.filter(b => b.type === "trak")) {
-    const children = await mp4Boxes(
-      reader, track.start, track.end
-    );
+  for (const track of movie.filter((b) => b.type === "trak")) {
+    const children = await mp4Boxes(reader, track.start, track.end);
 
-    const media = children.find(b => b.type === "mdia");
+    const media = children.find((b) => b.type === "mdia");
     if (!media) continue;
 
-    const mediaBoxes = await mp4Boxes(
-      reader, media.start, media.end
-    );
+    const mediaBoxes = await mp4Boxes(reader, media.start, media.end);
 
-    const handler = mediaBoxes.find(b => b.type === "hdlr");
+    const handler = mediaBoxes.find((b) => b.type === "hdlr");
     if (!handler || handler.payloadSize < 24) continue;
 
     const data = await reader.read(handler.start, 12);
@@ -216,39 +186,33 @@ async function validateMp4(reader, size) {
       continue;
     }
 
-    const minf = mediaBoxes.find(b => b.type === "minf");
+    const minf = mediaBoxes.find((b) => b.type === "minf");
     if (!minf) continue;
 
-    const minfBoxes = await mp4Boxes(
-      reader, minf.start, minf.end
-    );
+    const minfBoxes = await mp4Boxes(reader, minf.start, minf.end);
 
-    const stbl = minfBoxes.find(b => b.type === "stbl");
+    const stbl = minfBoxes.find((b) => b.type === "stbl");
     if (!stbl) continue;
 
-    const table = await mp4Boxes(
-      reader, stbl.start, stbl.end
-    );
+    const table = await mp4Boxes(reader, stbl.start, stbl.end);
 
-    const stsd = table.find(b => b.type === "stsd");
+    const stsd = table.find((b) => b.type === "stsd");
 
     if (!stsd || stsd.payloadSize < 16) continue;
 
     const description = await reader.read(stsd.start, 8);
     const count = description.readUInt32BE(4);
 
-    const entries = await mp4Boxes(
-      reader, stsd.start + 8, stsd.end
-    );
+    const entries = await mp4Boxes(reader, stsd.start + 8, stsd.end);
 
     ensure(count === entries.length);
 
     if (
       entries.some(
-        entry =>
-          ["avc1", "avc3", "hvc1", "hev1", "av01",
-           "vp09", "mp4v"].includes(entry.type) &&
-          entry.payloadSize >= 78
+        (entry) =>
+          ["avc1", "avc3", "hvc1", "hev1", "av01", "vp09", "mp4v"].includes(
+            entry.type,
+          ) && entry.payloadSize >= 78,
       )
     ) {
       videoTrack = true;
@@ -301,16 +265,13 @@ async function ebmlElement(reader, pos, end) {
 
   const data = await reader.read(sizePos, sizeLength);
 
-  let value = BigInt(
-    data[0] & (0xff >> sizeLength)
-  );
+  let value = BigInt(data[0] & (0xff >> sizeLength));
 
   for (let i = 1; i < sizeLength; i++) {
     value = value * 256n + BigInt(data[i]);
   }
 
-  const unknown =
-    value === (1n << BigInt(7 * sizeLength)) - 1n;
+  const unknown = value === (1n << BigInt(7 * sizeLength)) - 1n;
 
   const start = sizePos + sizeLength;
 
@@ -324,7 +285,7 @@ async function ebmlElement(reader, pos, end) {
     id,
     start,
     end: start + Number(value),
-    unknown: false
+    unknown: false,
   };
 }
 
@@ -352,9 +313,7 @@ async function ebmlText(reader, element) {
   const length = element.end - element.start;
   ensure(length > 0 && length <= 128);
 
-  const data = await reader.read(
-    element.start, length
-  );
+  const data = await reader.read(element.start, length);
 
   return data.toString("latin1");
 }
@@ -376,17 +335,13 @@ async function validateWebm(reader, size) {
   ensure(header.id === 0x1a45dfa3);
   ensure(!header.unknown);
 
-  const fields = await ebmlChildren(
-    reader, header.start, header.end
-  );
+  const fields = await ebmlChildren(reader, header.start, header.end);
 
-  const docType = fields.find(e => e.id === 0x4282);
+  const docType = fields.find((e) => e.id === 0x4282);
 
-  ensure(await ebmlText(reader, docType) === "webm");
+  ensure((await ebmlText(reader, docType)) === "webm");
 
-  const segment = await ebmlElement(
-    reader, header.end, size
-  );
+  const segment = await ebmlElement(reader, header.end, size);
 
   ensure(segment.id === 0x18538067);
   ensure(segment.end === size);
@@ -400,9 +355,7 @@ async function validateWebm(reader, size) {
   while (pos < segment.end) {
     ensure(++count <= 4096);
 
-    const element = await ebmlElement(
-      reader, pos, segment.end
-    );
+    const element = await ebmlElement(reader, pos, segment.end);
 
     // Unknown-size Cluster belum didukung.
     ensure(!element.unknown);
@@ -412,22 +365,18 @@ async function validateWebm(reader, size) {
     }
 
     if (element.id === 0x1654ae6b) {
-      const tracks = await ebmlChildren(
-        reader, element.start, element.end
-      );
+      const tracks = await ebmlChildren(reader, element.start, element.end);
 
-      for (const track of tracks.filter(e => e.id === 0xae)) {
-        const fields = await ebmlChildren(
-          reader, track.start, track.end
-        );
+      for (const track of tracks.filter((e) => e.id === 0xae)) {
+        const fields = await ebmlChildren(reader, track.start, track.end);
 
-        const type = fields.find(e => e.id === 0x83);
-        const codec = fields.find(e => e.id === 0x86);
-        const video = fields.find(e => e.id === 0xe0);
+        const type = fields.find((e) => e.id === 0x83);
+        const codec = fields.find((e) => e.id === 0x86);
+        const video = fields.find((e) => e.id === 0xe0);
 
         if (!type || !codec || !video) continue;
 
-        if (await ebmlUInt(reader, type) !== 1) {
+        if ((await ebmlUInt(reader, type)) !== 1) {
           continue;
         }
 
@@ -437,17 +386,16 @@ async function validateWebm(reader, size) {
           continue;
         }
 
-        const dimensions = await ebmlChildren(
-          reader, video.start, video.end
-        );
+        const dimensions = await ebmlChildren(reader, video.start, video.end);
 
-        const width = dimensions.find(e => e.id === 0xb0);
-        const height = dimensions.find(e => e.id === 0xba);
+        const width = dimensions.find((e) => e.id === 0xb0);
+        const height = dimensions.find((e) => e.id === 0xba);
 
         if (
-          width && height &&
-          await ebmlUInt(reader, width) > 0 &&
-          await ebmlUInt(reader, height) > 0
+          width &&
+          height &&
+          (await ebmlUInt(reader, width)) > 0 &&
+          (await ebmlUInt(reader, height)) > 0
         ) {
           hasVideo = true;
         }
@@ -455,14 +403,11 @@ async function validateWebm(reader, size) {
     }
 
     if (element.id === 0x1f43b675) {
-      const children = await ebmlChildren(
-        reader, element.start, element.end
-      );
+      const children = await ebmlChildren(reader, element.start, element.end);
 
       if (
         children.some(
-          e => (e.id === 0xa3 || e.id === 0xa0) &&
-               e.end - e.start > 4
+          (e) => (e.id === 0xa3 || e.id === 0xa0) && e.end - e.start > 4,
         )
       ) {
         hasCluster = true;
@@ -475,11 +420,7 @@ async function validateWebm(reader, size) {
   ensure(hasInfo && hasVideo && hasCluster);
 }
 
-async function validateVideo({
-  size,
-  contentType,
-  readBytes
-}) {
+async function validateVideo({ size, contentType, readBytes }) {
   ensure(Number.isSafeInteger(size));
   ensure(size > 0 && size <= MAX_VIDEO_BYTES);
   ensure(typeof readBytes === "function");
@@ -488,17 +429,15 @@ async function validateVideo({
 
   if (contentType === "video/mp4") {
     await validateMp4(reader, size);
-
   } else if (contentType === "video/webm") {
     await validateWebm(reader, size);
-
   } else {
     throw invalidVideo();
   }
 
   return {
     contentType,
-    ...reader.stats()
+    ...reader.stats(),
   };
 }
 
@@ -506,5 +445,5 @@ module.exports = {
   validateVideo,
   MAX_VIDEO_BYTES,
   MAX_READ_BYTES,
-  MAX_REQUESTS
+  MAX_REQUESTS,
 };

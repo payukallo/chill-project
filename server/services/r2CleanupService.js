@@ -1,12 +1,10 @@
 const db = require("../db");
 
-const {
-  listUploadObjects
-} = require("./r2StorageService");
+const { listUploadObjects } = require("./r2StorageService");
 
 const {
   acquireCleanupLock,
-  getUploadReference
+  getUploadReference,
 } = require("./r2CleanupSafetyService");
 
 const GRACE_DAYS = 7;
@@ -23,9 +21,7 @@ async function readReferences(connection) {
     const reference = getUploadReference(kind, value);
 
     if (reference) {
-      references.add(
-        objectId(reference.bucket, reference.key)
-      );
+      references.add(objectId(reference.bucket, reference.key));
     }
   }
 
@@ -71,7 +67,7 @@ async function scanOrphans({ dryRun = true } = {}) {
 
   const [images, videos] = await Promise.all([
     listUploadObjects("image"),
-    listUploadObjects("video")
+    listUploadObjects("video"),
   ]);
 
   const objects = [...images, ...videos];
@@ -87,7 +83,7 @@ async function scanOrphans({ dryRun = true } = {}) {
     eligible: 0,
     missing: 0,
     eligibleBytes: 0,
-    deleted: 0
+    deleted: 0,
   };
 
   const connection = await db.getConnection();
@@ -115,10 +111,7 @@ async function scanOrphans({ dryRun = true } = {}) {
     `);
 
     const candidates = new Map(
-      rows.map(row => [
-        objectId(row.bucket, row.object_key),
-        row
-      ])
+      rows.map((row) => [objectId(row.bucket, row.object_key), row]),
     );
 
     for (const object of objects) {
@@ -157,10 +150,7 @@ async function scanOrphans({ dryRun = true } = {}) {
       const previous = candidates.get(id);
 
       // Jangan mengubah status operasi penghapusan.
-      if (
-        previous?.status === "deleting" ||
-        previous?.status === "deleted"
-      ) {
+      if (previous?.status === "deleting" || previous?.status === "deleted") {
         report.ignored++;
         continue;
       }
@@ -169,12 +159,15 @@ async function scanOrphans({ dryRun = true } = {}) {
         report.protected++;
 
         if (!dryRun && previous) {
-          await connection.execute(`
+          await connection.execute(
+            `
             UPDATE r2_cleanup_candidates
             SET status = 'protected',
                 last_seen_at = UTC_TIMESTAMP(3)
             WHERE bucket = ? AND object_key = ?
-          `, [bucket, key]);
+          `,
+            [bucket, key],
+          );
         }
 
         continue;
@@ -190,7 +183,8 @@ async function scanOrphans({ dryRun = true } = {}) {
         report.newCandidates++;
 
         if (!dryRun) {
-          await connection.execute(`
+          await connection.execute(
+            `
             INSERT INTO r2_cleanup_candidates (
               bucket,
               object_key,
@@ -215,7 +209,9 @@ async function scanOrphans({ dryRun = true } = {}) {
               last_seen_at = UTC_TIMESTAMP(3),
               status = 'pending',
               deleted_at = NULL
-          `, [bucket, key, etag, size]);
+          `,
+            [bucket, key, etag, size],
+          );
         }
 
         continue;
@@ -231,31 +227,34 @@ async function scanOrphans({ dryRun = true } = {}) {
       }
 
       if (!dryRun) {
-        await connection.execute(`
+        await connection.execute(
+          `
           UPDATE r2_cleanup_candidates
           SET last_seen_at = UTC_TIMESTAMP(3)
           WHERE bucket = ? AND object_key = ?
-        `, [bucket, key]);
+        `,
+          [bucket, key],
+        );
       }
     }
 
     // Objek yang tidak lagi ditemukan harus
     // mengulang masa tenggang jika muncul kembali.
     for (const [id, row] of candidates) {
-      if (
-        inventory.has(id) ||
-        row.status !== "pending"
-      ) continue;
+      if (inventory.has(id) || row.status !== "pending") continue;
 
       report.missing++;
 
       if (!dryRun) {
-        await connection.execute(`
+        await connection.execute(
+          `
           UPDATE r2_cleanup_candidates
           SET status = 'protected',
               last_seen_at = UTC_TIMESTAMP(3)
           WHERE bucket = ? AND object_key = ?
-        `, [row.bucket, row.object_key]);
+        `,
+          [row.bucket, row.object_key],
+        );
       }
     }
 
@@ -266,7 +265,6 @@ async function scanOrphans({ dryRun = true } = {}) {
     }
 
     return report;
-
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -278,5 +276,5 @@ async function scanOrphans({ dryRun = true } = {}) {
 module.exports = {
   GRACE_DAYS,
   readReferences,
-  scanOrphans
+  scanOrphans,
 };

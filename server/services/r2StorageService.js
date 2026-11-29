@@ -2,7 +2,7 @@ const path = require("node:path");
 
 require("dotenv").config({
   path: path.resolve(__dirname, "../.env"),
-  quiet: true
+  quiet: true,
 });
 
 const {
@@ -11,12 +11,10 @@ const {
   PutObjectCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
-  DeleteObjectCommand
+  DeleteObjectCommand,
 } = require("@aws-sdk/client-s3");
 
-const {
-  getSignedUrl
-} = require("@aws-sdk/s3-request-presigner");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 
 const VIDEO_URL_TTL_SECONDS = 14400;
 
@@ -30,7 +28,7 @@ function getClient() {
       "R2_SECRET_ACCESS_KEY",
       "R2_IMAGES_BUCKET",
       "R2_VIDEOS_BUCKET",
-      "R2_IMAGES_PUBLIC_URL"
+      "R2_IMAGES_PUBLIC_URL",
     ];
 
     for (const key of required) {
@@ -45,12 +43,12 @@ function getClient() {
 
       credentials: {
         accessKeyId: process.env.R2_ACCESS_KEY_ID,
-        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
+        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
       },
 
       requestChecksumCalculation: "WHEN_REQUIRED",
       responseChecksumValidation: "WHEN_REQUIRED",
-      maxAttempts: 2
+      maxAttempts: 2,
     });
   }
 
@@ -58,10 +56,7 @@ function getClient() {
 }
 
 function normalizeObjectKey(value) {
-  if (
-    typeof value !== "string" ||
-    !value.trim()
-  ) {
+  if (typeof value !== "string" || !value.trim()) {
     throw new Error("INVALID_MEDIA_PATH");
   }
 
@@ -79,11 +74,7 @@ function normalizeObjectKey(value) {
 
   if (
     !key.startsWith("images/") ||
-    key.split("/").some(
-      part => !part ||
-        part === "." ||
-        part === ".."
-    )
+    key.split("/").some((part) => !part || part === "." || part === "..")
   ) {
     throw new Error("INVALID_MEDIA_PATH");
   }
@@ -116,8 +107,7 @@ function getPublicImageBaseUrl() {
   const hostname = parsed.hostname;
 
   const validHostname =
-    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
-      .test(hostname);
+    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(hostname);
 
   if (
     parsed.protocol !== "https:" ||
@@ -144,17 +134,13 @@ function getPublicImageUrl(value) {
 
   const key = normalizeObjectKey(value);
 
-  if (
-    !/\.(jpg|jpeg|png|webp|avif|svg|gif|ico)$/i
-      .test(key)
-  ) {
+  if (!/\.(jpg|jpeg|png|webp|avif|svg|gif|ico)$/i.test(key)) {
     throw new Error("INVALID_IMAGE_TYPE");
   }
 
   const base = getPublicImageBaseUrl();
 
-  return base + "/" +
-    key.split("/").map(encodeURIComponent).join("/");
+  return base + "/" + key.split("/").map(encodeURIComponent).join("/");
 }
 
 async function getSignedVideoUrl(value) {
@@ -171,15 +157,14 @@ async function getSignedVideoUrl(value) {
 
     new GetObjectCommand({
       Bucket: process.env.R2_VIDEOS_BUCKET,
-      Key: key
+      Key: key,
     }),
 
     {
-      expiresIn: VIDEO_URL_TTL_SECONDS
-    }
+      expiresIn: VIDEO_URL_TTL_SECONDS,
+    },
   );
 }
-
 
 const UPLOAD_URL_TTL_SECONDS = 900;
 
@@ -195,12 +180,7 @@ function getUploadBucket(kind) {
   throw new Error("INVALID_UPLOAD_KIND");
 }
 
-async function createSignedUploadUrl({
-  kind,
-  key,
-  contentType,
-  size
-}) {
+async function createSignedUploadUrl({ kind, key, contentType, size }) {
   if (kind === "image") {
     getPublicImageBaseUrl();
   }
@@ -214,16 +194,16 @@ async function createSignedUploadUrl({
       Key: normalizeObjectKey(key),
       ContentType: contentType,
       ContentLength: size,
-      IfNoneMatch: "*"
+      IfNoneMatch: "*",
     }),
     {
       expiresIn: UPLOAD_URL_TTL_SECONDS,
       signableHeaders: new Set([
         "content-type",
         "content-length",
-        "if-none-match"
-      ])
-    }
+        "if-none-match",
+      ]),
+    },
   );
 }
 
@@ -233,8 +213,8 @@ async function getUploadedObject(kind, key) {
   return s3.send(
     new HeadObjectCommand({
       Bucket: getUploadBucket(kind),
-      Key: normalizeObjectKey(key)
-    })
+      Key: normalizeObjectKey(key),
+    }),
   );
 }
 
@@ -256,8 +236,8 @@ async function listUploadObjects(kind) {
         Bucket: bucket,
         Prefix: prefix,
         MaxKeys: 1000,
-        ContinuationToken: token
-      })
+        ContinuationToken: token,
+      }),
     );
 
     for (const object of page.Contents ?? []) {
@@ -271,7 +251,7 @@ async function listUploadObjects(kind) {
         key: object.Key,
         etag: object.ETag,
         size: object.Size,
-        lastModified: object.LastModified
+        lastModified: object.LastModified,
       });
     }
 
@@ -284,7 +264,6 @@ async function listUploadObjects(kind) {
     }
 
     tokens.add(token);
-
   } while (token);
 
   return objects;
@@ -293,7 +272,7 @@ async function listUploadObjects(kind) {
 async function deleteUploadObject(kind, key) {
   const patterns = {
     image: /^images\/uploads\/image\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/,
-    video: /^images\/uploads\/video\/[0-9a-f-]{36}\.(mp4|webm)$/
+    video: /^images\/uploads\/video\/[0-9a-f-]{36}\.(mp4|webm)$/,
   };
 
   if (
@@ -313,19 +292,12 @@ async function deleteUploadObject(kind, key) {
   await getClient().send(
     new DeleteObjectCommand({
       Bucket: bucket,
-      Key: key
-    })
+      Key: key,
+    }),
   );
 }
 
-
-async function readUploadBytes(
-  kind,
-  key,
-  object,
-  start,
-  length
-) {
+async function readUploadBytes(kind, key, object, start, length) {
   const total = object.ContentLength;
   const maxRead = 10 * 1024 * 1024;
 
@@ -344,19 +316,18 @@ async function readUploadBytes(
   }
 
   const end = start + length - 1;
-  const expectedRange =
-    `bytes ${start}-${end}/${total}`;
+  const expectedRange = `bytes ${start}-${end}/${total}`;
 
   const result = await getClient().send(
     new GetObjectCommand({
       Bucket: getUploadBucket(kind),
       Key: normalizeObjectKey(key),
       Range: `bytes=${start}-${end}`,
-      IfMatch: object.ETag
+      IfMatch: object.ETag,
     }),
     {
-      abortSignal: AbortSignal.timeout(20000)
-    }
+      abortSignal: AbortSignal.timeout(20000),
+    },
   );
 
   try {
@@ -394,16 +365,13 @@ async function readUploadBytes(
   }
 }
 
-
 async function putAvatarObject(userId, key, buffer) {
   const id = Number(userId);
 
   const pattern =
     /^images\/avatars\/([1-9]\d*)\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/;
 
-  const match = typeof key === "string"
-    ? pattern.exec(key)
-    : null;
+  const match = typeof key === "string" ? pattern.exec(key) : null;
 
   if (
     !Number.isSafeInteger(id) ||
@@ -430,16 +398,15 @@ async function putAvatarObject(userId, key, buffer) {
       ContentType: "image/webp",
       ContentLength: buffer.length,
       CacheControl: "public, max-age=86400",
-      IfNoneMatch: "*"
+      IfNoneMatch: "*",
     }),
     {
-      abortSignal: AbortSignal.timeout(20000)
-    }
+      abortSignal: AbortSignal.timeout(20000),
+    },
   );
 
   return publicUrl;
 }
-
 
 async function deleteAvatarObject(userId, key) {
   const id = Number(userId);
@@ -447,9 +414,7 @@ async function deleteAvatarObject(userId, key) {
   const pattern =
     /^images\/avatars\/([1-9]\d*)\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/;
 
-  const match = typeof key === "string"
-    ? pattern.exec(key)
-    : null;
+  const match = typeof key === "string" ? pattern.exec(key) : null;
 
   if (
     !Number.isSafeInteger(id) ||
@@ -464,11 +429,11 @@ async function deleteAvatarObject(userId, key) {
   await getClient().send(
     new DeleteObjectCommand({
       Bucket: process.env.R2_IMAGES_BUCKET,
-      Key: key
+      Key: key,
     }),
     {
-      abortSignal: AbortSignal.timeout(10000)
-    }
+      abortSignal: AbortSignal.timeout(10000),
+    },
   );
 }
 
@@ -486,5 +451,5 @@ module.exports = {
   getPublicImageBaseUrl,
   getPublicImageUrl,
   getSignedVideoUrl,
-  VIDEO_URL_TTL_SECONDS
+  VIDEO_URL_TTL_SECONDS,
 };

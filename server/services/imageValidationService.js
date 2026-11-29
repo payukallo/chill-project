@@ -1,14 +1,10 @@
 const sharp = require("sharp");
 const AppError = require("../utils/AppError");
-
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 25_000_000;
 
 function invalidImage() {
-  return new AppError(
-    "Isi file gambar tidak valid atau rusak",
-    422
-  );
+  return new AppError("Isi file gambar tidak valid atau rusak", 422);
 }
 
 function detectImageType(buffer) {
@@ -23,9 +19,7 @@ function detectImageType(buffer) {
 
   if (
     buffer.length >= 8 &&
-    buffer.subarray(0, 8).equals(
-      Buffer.from("89504e470d0a1a0a", "hex")
-    )
+    buffer.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))
   ) {
     return "image/png";
   }
@@ -38,25 +32,14 @@ function detectImageType(buffer) {
     return "image/webp";
   }
 
-  if (
-    buffer.length >= 16 &&
-    buffer.toString("ascii", 4, 8) === "ftyp"
-  ) {
+  if (buffer.length >= 16 && buffer.toString("ascii", 4, 8) === "ftyp") {
     const boxSize = buffer.readUInt32BE(0);
 
-    if (
-      boxSize >= 16 &&
-      boxSize <= buffer.length &&
-      boxSize % 4 === 0
-    ) {
-      const brands = [
-        buffer.toString("ascii", 8, 12)
-      ];
+    if (boxSize >= 16 && boxSize <= buffer.length && boxSize % 4 === 0) {
+      const brands = [buffer.toString("ascii", 8, 12)];
 
       for (let i = 16; i < boxSize; i += 4) {
-        brands.push(
-          buffer.toString("ascii", i, i + 4)
-        );
+        brands.push(buffer.toString("ascii", i, i + 4));
       }
 
       if (brands.includes("avif")) {
@@ -78,17 +61,14 @@ async function validateImage(buffer, contentType) {
   }
 
   if (detectImageType(buffer) !== contentType) {
-    throw new AppError(
-      "Isi file tidak sesuai dengan format gambar",
-      422
-    );
+    throw new AppError("Isi file tidak sesuai dengan format gambar", 422);
   }
 
   try {
     const image = sharp(buffer, {
       failOn: "warning",
       limitInputPixels: MAX_IMAGE_PIXELS,
-      sequentialRead: true
+      sequentialRead: true,
     });
 
     const metadata = await image.metadata();
@@ -97,7 +77,7 @@ async function validateImage(buffer, contentType) {
       "image/jpeg": "jpeg",
       "image/png": "png",
       "image/webp": "webp",
-      "image/avif": "heif"
+      "image/avif": "heif",
     };
 
     if (
@@ -106,17 +86,13 @@ async function validateImage(buffer, contentType) {
       !Number.isSafeInteger(metadata.height) ||
       metadata.width <= 0 ||
       metadata.height <= 0 ||
-      metadata.width * metadata.height >
-        MAX_IMAGE_PIXELS ||
+      metadata.width * metadata.height > MAX_IMAGE_PIXELS ||
       (metadata.pages ?? 1) !== 1
     ) {
       throw invalidImage();
     }
 
-    if (
-      contentType === "image/avif" &&
-      metadata.compression !== "av1"
-    ) {
+    if (contentType === "image/avif" && metadata.compression !== "av1") {
       throw invalidImage();
     }
 
@@ -137,9 +113,8 @@ async function validateImage(buffer, contentType) {
     return {
       contentType,
       width: metadata.width,
-      height: metadata.height
+      height: metadata.height,
     };
-
   } catch {
     throw invalidImage();
   }
@@ -149,5 +124,5 @@ module.exports = {
   detectImageType,
   validateImage,
   MAX_IMAGE_BYTES,
-  MAX_IMAGE_PIXELS
+  MAX_IMAGE_PIXELS,
 };

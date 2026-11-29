@@ -106,9 +106,9 @@ export const useMyListStore = create<IMyListStore>((set, get) => ({
             age_rating: item.age_rating ?? undefined,
             cast: item.cast_members ?? "",
             episodes: (item.episodes ?? []).map((episode) => ({
-        ...episode,
-        thumbnail: resolveImageUrl(episode.thumbnail),
-      })),
+              ...episode,
+              thumbnail: resolveImageUrl(episode.thumbnail),
+            })),
             recommendation_movie_1: item.recommendation_movie_1 ?? [],
           }) as IMyListMovie,
       );

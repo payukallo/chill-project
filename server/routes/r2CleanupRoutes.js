@@ -1,23 +1,15 @@
 const express = require("express");
-const {
-  createHash,
-  timingSafeEqual
-} = require("node:crypto");
+const { createHash, timingSafeEqual } = require("node:crypto");
+const { scanOrphans } = require("../services/r2CleanupService");
 
 const {
-  scanOrphans
-} = require("../services/r2CleanupService");
-
-const {
-  deleteEligibleObjects
+  deleteEligibleObjects,
 } = require("../services/r2CleanupDeletionService");
 
 const router = express.Router();
 
 function hash(value) {
-  return createHash("sha256")
-    .update(value)
-    .digest();
+  return createHash("sha256").update(value).digest();
 }
 
 function authorized(req) {
@@ -27,13 +19,9 @@ function authorized(req) {
     return false;
   }
 
-  const authorization =
-    req.get("Authorization") || "";
+  const authorization = req.get("Authorization") || "";
 
-  return timingSafeEqual(
-    hash(authorization),
-    hash(`Bearer ${secret}`)
-  );
+  return timingSafeEqual(hash(authorization), hash(`Bearer ${secret}`));
 }
 
 router.get("/r2-cleanup", async (req, res) => {
@@ -42,27 +30,23 @@ router.get("/r2-cleanup", async (req, res) => {
   if (!authorized(req)) {
     return res.status(401).json({
       status: "error",
-      message: "Unauthorized"
+      message: "Unauthorized",
     });
   }
 
-  const mode =
-    process.env.R2_CLEANUP_MODE || "dry-run";
+  const mode = process.env.R2_CLEANUP_MODE || "dry-run";
 
   if (!["dry-run", "observe", "delete"].includes(mode)) {
     return res.status(503).json({
       status: "error",
-      message: "Invalid cleanup configuration"
+      message: "Invalid cleanup configuration",
     });
   }
 
-  if (
-    mode === "delete" &&
-    process.env.R2_CLEANUP_DELETE_ENABLED !== "true"
-  ) {
+  if (mode === "delete" && process.env.R2_CLEANUP_DELETE_ENABLED !== "true") {
     return res.status(503).json({
       status: "error",
-      message: "Deletion disabled"
+      message: "Deletion disabled",
     });
   }
 
@@ -70,13 +54,13 @@ router.get("/r2-cleanup", async (req, res) => {
 
   try {
     const scan = await scanOrphans({
-      dryRun: mode === "dry-run"
+      dryRun: mode === "dry-run",
     });
 
     const deletion =
       mode === "delete"
         ? await deleteEligibleObjects({
-            dryRun: false
+            dryRun: false,
           })
         : null;
 
@@ -84,29 +68,21 @@ router.get("/r2-cleanup", async (req, res) => {
       mode,
       scan,
       deletion,
-      durationMs: Date.now() - started
+      durationMs: Date.now() - started,
     };
 
-    console.info(
-      "[R2 Cleanup]",
-      JSON.stringify(report)
-    );
+    console.info("[R2 Cleanup]", JSON.stringify(report));
 
     return res.status(200).json({
       status: "success",
-      data: report
+      data: report,
     });
-
   } catch (error) {
-    console.error(
-      "[R2 Cleanup Failed]",
-      error.name,
-      error.code || ""
-    );
+    console.error("[R2 Cleanup Failed]", error.name, error.code || "");
 
     return res.status(500).json({
       status: "error",
-      message: "Cleanup failed"
+      message: "Cleanup failed",
     });
   }
 });

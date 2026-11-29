@@ -74,24 +74,18 @@ const updateAvatarUrl = async (id, avatarUrl) => {
   return result;
 };
 
-
 // Ganti avatar hanya jika referensi sebelumnya belum berubah.
-const compareAndSwapAvatarUrl = async (
-  id,
-  previousUrl,
-  newUrl
-) => {
+const compareAndSwapAvatarUrl = async (id, previousUrl, newUrl) => {
   const [result] = await db.execute(
     `UPDATE users
      SET avatar_url = ?
      WHERE id = ?
        AND (BINARY avatar_url <=> BINARY ?)`,
-    [newUrl, id, previousUrl]
+    [newUrl, id, previousUrl],
   );
 
   return result.affectedRows === 1;
 };
-
 
 const isAvatarUrlReferenced = async (avatarUrl) => {
   const [rows] = await db.execute(
@@ -99,7 +93,7 @@ const isAvatarUrlReferenced = async (avatarUrl) => {
      FROM users
      WHERE BINARY avatar_url = BINARY ?
      LIMIT 1`,
-    [avatarUrl]
+    [avatarUrl],
   );
 
   return rows.length > 0;

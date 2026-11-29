@@ -25,12 +25,7 @@ router.patch("/profile", protect, updateProfile);
 router.patch("/change-password", protect, changePassword);
 
 // Upload foto profil
-router.patch(
-  "/profile/avatar",
-  protect,
-  uploadAvatar,
-  uploadProfileImage,
-);
+router.patch("/profile/avatar", protect, uploadAvatar, uploadProfileImage);
 
 router.get("/admin-test", protect, restrictTo("admin"), (req, res) => {
   res.status(200).json({

@@ -128,12 +128,11 @@ export function useProfile() {
 
     if (!file) return;
 
-    if (![
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/avif",
-    ].includes(file.type)) {
+    if (
+      !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(
+        file.type,
+      )
+    ) {
       alert("Format foto harus JPG, PNG, WEBP, atau AVIF.");
       event.target.value = "";
       return;

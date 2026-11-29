@@ -1,9 +1,5 @@
 import axios from "axios";
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { getPlayback } from "../../services/playbackService";
 
@@ -17,15 +13,9 @@ function getExpiry(url: string): number {
     const date = params.get("X-Amz-Date") ?? "";
     const seconds = Number(params.get("X-Amz-Expires"));
 
-    const match = date.match(
-      /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,
-    );
+    const match = date.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
 
-    if (
-      !match ||
-      !Number.isFinite(seconds) ||
-      seconds <= 0
-    ) {
+    if (!match || !Number.isFinite(seconds) || seconds <= 0) {
       return 0;
     }
 
@@ -48,8 +38,7 @@ function getExpiry(url: string): number {
 
 function testMode(): boolean {
   return (
-    import.meta.env.DEV &&
-    sessionStorage.getItem("chill:refresh-test") === "1"
+    import.meta.env.DEV && sessionStorage.getItem("chill:refresh-test") === "1"
   );
 }
 
@@ -78,18 +67,9 @@ interface Runtime {
 }
 
 export function usePlaybackRefresh(options: Options) {
-  const {
-    src,
-    mediaId,
-    episodeId,
-    videoRef,
-  } = options;
+  const { src, mediaId, episodeId, videoRef } = options;
 
-  const identity = JSON.stringify([
-    mediaId,
-    episodeId,
-    src,
-  ]);
+  const identity = JSON.stringify([mediaId, episodeId, src]);
 
   const latest = useRef(options);
   const runtime = useRef<Runtime | null>(null);
@@ -170,9 +150,12 @@ export function usePlaybackRefresh(options: Options) {
 
       dueAt = Date.now() + Math.max(0, delay);
 
-      timer = setTimeout(() => {
-        void refresh();
-      }, Math.max(0, delay));
+      timer = setTimeout(
+        () => {
+          void refresh();
+        },
+        Math.max(0, delay),
+      );
     }
 
     function scheduleNormal() {
@@ -189,29 +172,20 @@ export function usePlaybackRefresh(options: Options) {
         schedule(
           Math.max(
             1_000,
-            remaining - Math.min(
-              REFRESH_MARGIN,
-              Math.max(1_000, remaining / 2),
-            ),
+            remaining -
+              Math.min(REFRESH_MARGIN, Math.max(1_000, remaining / 2)),
           ),
         );
       }
     }
 
     async function refresh() {
-      if (
-        !active ||
-        request ||
-        snapshot ||
-        latest.current.blocked
-      ) {
+      if (!active || request || snapshot || latest.current.blocked) {
         return;
       }
 
       if (failures >= 3) {
-        terminate(
-          "Akses video kedaluwarsa. Buka kembali video.",
-        );
+        terminate("Akses video kedaluwarsa. Buka kembali video.");
         return;
       }
 
@@ -228,11 +202,7 @@ export function usePlaybackRefresh(options: Options) {
           controller.signal,
         );
 
-        if (
-          !active ||
-          controller.signal.aborted ||
-          latest.current.blocked
-        ) {
+        if (!active || controller.signal.aborted || latest.current.blocked) {
           return;
         }
 
@@ -266,9 +236,7 @@ export function usePlaybackRefresh(options: Options) {
 
         if (!video) return;
 
-        const time = Number.isFinite(video.currentTime)
-          ? video.currentTime
-          : 0;
+        const time = Number.isFinite(video.currentTime) ? video.currentTime : 0;
 
         const playing = !video.paused && !video.ended;
 
@@ -295,16 +263,11 @@ export function usePlaybackRefresh(options: Options) {
 
         metadataTimer = setTimeout(() => {
           if (active && snapshot) {
-            terminate(
-              "Video gagal dimuat setelah pembaruan akses.",
-            );
+            terminate("Video gagal dimuat setelah pembaruan akses.");
           }
         }, 30_000);
       } catch (err: unknown) {
-        if (
-          !active ||
-          controller.signal.aborted
-        ) {
+        if (!active || controller.signal.aborted) {
           return;
         }
 
@@ -313,16 +276,12 @@ export function usePlaybackRefresh(options: Options) {
           : undefined;
 
         if (status === 401) {
-          terminate(
-            "Sesi login tidak valid. Silakan login kembali.",
-          );
+          terminate("Sesi login tidak valid. Silakan login kembali.");
           return;
         }
 
         if (status === 403) {
-          terminate(
-            "Akses video tidak lagi diizinkan.",
-          );
+          terminate("Akses video tidak lagi diizinkan.");
           return;
         }
 
@@ -346,9 +305,7 @@ export function usePlaybackRefresh(options: Options) {
           if (remaining > 0) {
             schedule(remaining);
           } else {
-            terminate(
-              "Koneksi gagal. Buka kembali video.",
-            );
+            terminate("Koneksi gagal. Buka kembali video.");
           }
         }
       } finally {
@@ -362,10 +319,7 @@ export function usePlaybackRefresh(options: Options) {
       if (!active) return true;
       if (!snapshot) return false;
 
-      if (
-        video.currentSrc !==
-        new URL(snapshot.url).href
-      ) {
+      if (video.currentSrc !== new URL(snapshot.url).href) {
         return true;
       }
 
@@ -378,10 +332,7 @@ export function usePlaybackRefresh(options: Options) {
       }
 
       if (Number.isFinite(video.duration)) {
-        video.currentTime = Math.max(
-          0,
-          Math.min(saved.time, video.duration),
-        );
+        video.currentTime = Math.max(0, Math.min(saved.time, video.duration));
       }
 
       setReplacing(false);
@@ -393,12 +344,7 @@ export function usePlaybackRefresh(options: Options) {
 
       const canResume = latest.current.restore(video);
 
-      if (
-        saved.playing &&
-        canResume &&
-        active &&
-        !latest.current.blocked
-      ) {
+      if (saved.playing && canResume && active && !latest.current.blocked) {
         void video.play().catch(() => {
           latest.current.setPlaying(false);
         });
@@ -411,9 +357,7 @@ export function usePlaybackRefresh(options: Options) {
       if (!active) return;
 
       if (snapshot) {
-        terminate(
-          "Video gagal dimuat setelah pembaruan akses.",
-        );
+        terminate("Video gagal dimuat setelah pembaruan akses.");
         return;
       }
 
@@ -427,12 +371,7 @@ export function usePlaybackRefresh(options: Options) {
     }
 
     function checkDue() {
-      if (
-        active &&
-        !snapshot &&
-        dueAt > 0 &&
-        Date.now() >= dueAt
-      ) {
+      if (active && !snapshot && dueAt > 0 && Date.now() >= dueAt) {
         void refresh();
       }
     }
@@ -445,10 +384,7 @@ export function usePlaybackRefresh(options: Options) {
 
     scheduleNormal();
 
-    document.addEventListener(
-      "visibilitychange",
-      checkDue,
-    );
+    document.addEventListener("visibilitychange", checkDue);
 
     window.addEventListener("online", checkDue);
     window.addEventListener("focus", checkDue);
@@ -458,10 +394,7 @@ export function usePlaybackRefresh(options: Options) {
 
       runtime.current = null;
 
-      document.removeEventListener(
-        "visibilitychange",
-        checkDue,
-      );
+      document.removeEventListener("visibilitychange", checkDue);
 
       window.removeEventListener("online", checkDue);
       window.removeEventListener("focus", checkDue);
@@ -476,10 +409,7 @@ export function usePlaybackRefresh(options: Options) {
   }, [options.blocked]);
 
   return {
-    videoSource:
-      replacement?.identity === identity
-        ? replacement.url
-        : src,
+    videoSource: replacement?.identity === identity ? replacement.url : src,
 
     replacing,
     refreshError: error,
@@ -487,10 +417,8 @@ export function usePlaybackRefresh(options: Options) {
     handleRefreshMetadata: (video: HTMLVideoElement) =>
       runtime.current?.metadata(video) ?? false,
 
-    handleRefreshError: () =>
-      runtime.current?.mediaError(),
+    handleRefreshError: () => runtime.current?.mediaError(),
 
-    stopRefresh: () =>
-      runtime.current?.stop(),
+    stopRefresh: () => runtime.current?.stop(),
   };
 }

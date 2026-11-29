@@ -14,10 +14,7 @@ const uploadAvatar = multer({
   fileFilter: (req, file, cb) => {
     if (!allowedTypes.has(file.mimetype)) {
       return cb(
-        new AppError(
-          "Format foto harus JPG, PNG, WEBP, atau AVIF.",
-          400
-        )
+        new AppError("Format foto harus JPG, PNG, WEBP, atau AVIF.", 400),
       );
     }
 
@@ -40,20 +37,10 @@ function handleAvatarUpload(req, res, next) {
 
     if (error instanceof multer.MulterError) {
       if (error.code === "LIMIT_FILE_SIZE") {
-        return next(
-          new AppError(
-            "Ukuran foto maksimal 2MB.",
-            413
-          )
-        );
+        return next(new AppError("Ukuran foto maksimal 2MB.", 413));
       }
 
-      return next(
-        new AppError(
-          "Format request upload foto tidak valid.",
-          400
-        )
-      );
+      return next(new AppError("Format request upload foto tidak valid.", 400));
     }
 
     return next(error);

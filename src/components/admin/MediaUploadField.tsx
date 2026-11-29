@@ -7,9 +7,7 @@ import {
   uploadRules,
 } from "../../services/adminUploadService";
 
-import type {
-  UploadKind,
-} from "../../services/adminUploadService";
+import type { UploadKind } from "../../services/adminUploadService";
 
 interface Props {
   kind: UploadKind;
@@ -35,10 +33,7 @@ export function MediaUploadField({
   const [error, setError] = useState("");
   const [successKey, setSuccessKey] = useState("");
 
-  const controller = useRef<AbortController | null>(
-    null,
-  );
-
+  const controller = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -95,9 +90,7 @@ export function MediaUploadField({
       }
     } catch (err) {
       setError(
-        active.signal.aborted
-          ? "Upload dibatalkan"
-          : getUploadError(err),
+        active.signal.aborted ? "Upload dibatalkan" : getUploadError(err),
       );
     } finally {
       controller.current = null;
@@ -115,11 +108,7 @@ export function MediaUploadField({
         type="file"
         accept={rule.types.join(",")}
         disabled={disabled || busy}
-        aria-label={
-          kind === "image"
-            ? "Pilih gambar"
-            : "Pilih video"
-        }
+        aria-label={kind === "image" ? "Pilih gambar" : "Pilih video"}
         onChange={(event) => {
           const selected = event.target.files?.[0];
 
@@ -142,9 +131,7 @@ export function MediaUploadField({
       />
 
       <small>
-        {kind === "image"
-          ? "JPG, PNG, WebP, AVIF"
-          : "MP4, WebM"}
+        {kind === "image" ? "JPG, PNG, WebP, AVIF" : "MP4, WebM"}
         {" · Maks. "}
         {rule.maxSize / (1024 * 1024)} MiB
       </small>
@@ -159,8 +146,7 @@ export function MediaUploadField({
 
       {file && (
         <small>
-          {file.name} ·{" "}
-          {(file.size / (1024 * 1024)).toFixed(2)} MiB
+          {file.name} · {(file.size / (1024 * 1024)).toFixed(2)} MiB
         </small>
       )}
 
@@ -184,10 +170,7 @@ export function MediaUploadField({
               : `Uploading ${progress}%`}
           </small>
 
-          <button
-            type="button"
-            onClick={() => controller.current?.abort()}
-          >
+          <button type="button" onClick={() => controller.current?.abort()}>
             Batalkan Upload
           </button>
         </>

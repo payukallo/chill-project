@@ -4,14 +4,14 @@ const jwt = require("jsonwebtoken");
 const {
   createSignedUploadUrl,
   getUploadedObject,
-  UPLOAD_URL_TTL_SECONDS
+  UPLOAD_URL_TTL_SECONDS,
 } = require("../services/r2StorageService");
 
 const AppError = require("../utils/AppError");
 
 const {
   validateUploadedBinary,
-  recordVerifiedUpload
+  recordVerifiedUpload,
 } = require("../services/r2UploadValidationService");
 
 const MiB = 1024 * 1024;
@@ -23,28 +23,26 @@ const rules = {
       "image/jpeg": "jpg",
       "image/png": "png",
       "image/webp": "webp",
-      "image/avif": "avif"
-    }
+      "image/avif": "avif",
+    },
   },
   video: {
     maxSize: 500 * MiB,
     types: {
       "video/mp4": "mp4",
-      "video/webm": "webm"
-    }
-  }
+      "video/webm": "webm",
+    },
+  },
 };
 
 function getRule(kind) {
-  return Object.hasOwn(rules, kind)
-    ? rules[kind]
-    : null;
+  return Object.hasOwn(rules, kind) ? rules[kind] : null;
 }
 
 function fail(res, status, message) {
   return res.status(status).json({
     status: "error",
-    message
+    message,
   });
 }
 
@@ -83,29 +81,23 @@ async function presignUpload(req, res) {
 
   const extension = rule.types[contentType];
 
-  const key =
-    `images/uploads/${kind}/${randomUUID()}.${extension}`;
+  const key = `images/uploads/${kind}/${randomUUID()}.${extension}`;
 
   try {
     const uploadUrl = await createSignedUploadUrl({
       kind,
       key,
       contentType,
-      size
+      size,
     });
 
     const signedHeaders = new Set(
-      (
-        new URL(uploadUrl)
-          .searchParams.get("X-Amz-SignedHeaders") || ""
-      ).split(";")
+      (new URL(uploadUrl).searchParams.get("X-Amz-SignedHeaders") || "").split(
+        ";",
+      ),
     );
 
-    for (const header of [
-      "content-type",
-      "content-length",
-      "if-none-match"
-    ]) {
+    for (const header of ["content-type", "content-length", "if-none-match"]) {
       if (!signedHeaders.has(header)) {
         throw new Error("REQUIRED_HEADER_NOT_SIGNED");
       }
@@ -118,13 +110,13 @@ async function presignUpload(req, res) {
         kind,
         key,
         contentType,
-        size
+        size,
       },
       uploadSecret(),
       {
         algorithm: "HS256",
-        expiresIn: UPLOAD_URL_TTL_SECONDS + 1800
-      }
+        expiresIn: UPLOAD_URL_TTL_SECONDS + 1800,
+      },
     );
 
     return res.status(200).json({
@@ -136,15 +128,12 @@ async function presignUpload(req, res) {
         expiresIn: UPLOAD_URL_TTL_SECONDS,
         headers: {
           "Content-Type": contentType,
-          "If-None-Match": "*"
-        }
-      }
+          "If-None-Match": "*",
+        },
+      },
     });
   } catch (error) {
-    console.error(
-      "Presign upload failed:",
-      error.name
-    );
+    console.error("Presign upload failed:", error.name);
 
     return fail(res, 500, "Gagal menyiapkan upload");
   }
@@ -162,50 +151,28 @@ async function completeUpload(req, res) {
   let ticket;
 
   try {
-    ticket = jwt.verify(
-      uploadToken,
-      uploadSecret(),
-      { algorithms: ["HS256"] }
-    );
+    ticket = jwt.verify(uploadToken, uploadSecret(), { algorithms: ["HS256"] });
   } catch {
     return fail(res, 400, "Upload token tidak valid");
   }
 
-  if (
-    ticket.purpose !== "r2-upload" ||
-    ticket.userId !== req.user.id
-  ) {
+  if (ticket.purpose !== "r2-upload" || ticket.userId !== req.user.id) {
     return fail(res, 403, "Upload tidak diizinkan");
   }
 
   try {
-    const object = await getUploadedObject(
-      ticket.kind,
-      ticket.key
-    );
+    const object = await getUploadedObject(ticket.kind, ticket.key);
 
     if (
       object.ContentLength !== ticket.size ||
       object.ContentType !== ticket.contentType
     ) {
-      return fail(
-        res,
-        422,
-        "Metadata file tidak sesuai"
-      );
+      return fail(res, 422, "Metadata file tidak sesuai");
     }
 
-    await validateUploadedBinary(
-      ticket.kind,
-      ticket.key,
-      object
-    );
+    await validateUploadedBinary(ticket.kind, ticket.key, object);
 
-    await recordVerifiedUpload(
-      ticket.kind,
-      ticket.key,
-      object
-    );
+    await recordVerifiedUpload(ticket.kind, ticket.key, object);
 
     return res.status(200).json({
       status: "success",
@@ -213,8 +180,8 @@ async function completeUpload(req, res) {
       data: {
         key: ticket.key,
         size: object.ContentLength,
-        contentType: object.ContentType
-      }
+        contentType: object.ContentType,
+      },
     });
   } catch (error) {
     if (error.$metadata?.httpStatusCode === 404) {
@@ -222,9 +189,7 @@ async function completeUpload(req, res) {
     }
 
     if (error instanceof AppError) {
-      const status = Number(
-        error.statusCode ?? error.status
-      );
+      const status = Number(error.statusCode ?? error.status);
 
       if ([400, 409, 422].includes(status)) {
         return fail(res, status, error.message);
@@ -235,10 +200,7 @@ async function completeUpload(req, res) {
       return fail(res, 409, "File berubah selama verifikasi");
     }
 
-    console.error(
-      "Upload verification failed:",
-      error.name
-    );
+    console.error("Upload verification failed:", error.name);
 
     return fail(res, 500, "Gagal memverifikasi upload");
   }
@@ -246,5 +208,5 @@ async function completeUpload(req, res) {
 
 module.exports = {
   presignUpload,
-  completeUpload
+  completeUpload,
 };

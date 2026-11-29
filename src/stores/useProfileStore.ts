@@ -46,9 +46,7 @@ function formatAvatarUrl(avatarUrl: string): string {
 
     if (
       url.protocol === "https:" &&
-      /^\/images\/avatars\/[1-9]\d*\/[0-9a-f-]{36}\.webp$/.test(
-        url.pathname
-      ) &&
+      /^\/images\/avatars\/[1-9]\d*\/[0-9a-f-]{36}\.webp$/.test(url.pathname) &&
       !url.search
     ) {
       return avatarUrl;

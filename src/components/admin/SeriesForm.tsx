@@ -13,7 +13,6 @@ interface SeriesFormProps {
   onUploadBusy: (busy: boolean) => void;
   beginUpload: () => boolean;
 
-
   updateField: <K extends keyof IAdminSeriesForm>(
     field: K,
     value: IAdminSeriesForm[K],
@@ -143,7 +142,6 @@ export function SeriesForm({
         beginUpload={beginUpload}
       />
 
-
       {/* INFORMASI TAMBAHAN */}
       <label htmlFor="film-maker">Nama Sutradara</label>
       <input
@@ -220,7 +218,10 @@ export function SeriesForm({
         )}
 
         {form.episodes.map((episode, index) => (
-          <div key={episode.episode_number} className="admin-series-episode-item">
+          <div
+            key={episode.episode_number}
+            className="admin-series-episode-item"
+          >
             <h4>Episode {episode.episode_number}</h4>
 
             <label htmlFor="episode-title">Judul Episode</label>
@@ -289,7 +290,6 @@ export function SeriesForm({
               beginUpload={beginUpload}
             />
 
-
             <button
               type="button"
               onClick={() => removeEpisode(index)}
@@ -305,7 +305,11 @@ export function SeriesForm({
           </div>
         ))}
 
-        <button type="button" onClick={addEpisode} disabled={saving || uploading}>
+        <button
+          type="button"
+          onClick={addEpisode}
+          disabled={saving || uploading}
+        >
           + Tambah Episode
         </button>
 
@@ -329,7 +333,11 @@ export function SeriesForm({
         </button>
 
         {editingId !== null && (
-          <button type="button" onClick={resetForm} disabled={saving || uploading}>
+          <button
+            type="button"
+            onClick={resetForm}
+            disabled={saving || uploading}
+          >
             Batal
           </button>
         )}

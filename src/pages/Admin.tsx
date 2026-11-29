@@ -18,9 +18,7 @@ export default function EditMovieSeries() {
   const [operationBusy, setOperationBusy] = useState(false);
   const operationLock = useRef(false);
 
-  const runAdminOperation = async (
-    operation: () => Promise<void>,
-  ) => {
+  const runAdminOperation = async (operation: () => Promise<void>) => {
     if (uploadLock.current || operationLock.current) {
       return;
     }
@@ -51,7 +49,6 @@ export default function EditMovieSeries() {
     uploadLock.current = busy;
     setUploading(busy);
   };
-
 
   const movieAdmin = useAdminMovies();
   const seriesAdmin = useAdminSeries();
@@ -110,14 +107,11 @@ export default function EditMovieSeries() {
                 uploading={uploading}
                 onUploadBusy={onUploadBusy}
                 beginUpload={beginUpload}
-
                 updateField={movieAdmin.updateField}
                 handleSubmit={(event) => {
                   event.preventDefault();
 
-                  void runAdminOperation(() =>
-                    movieAdmin.handleSubmit(event)
-                  );
+                  void runAdminOperation(() => movieAdmin.handleSubmit(event));
                 }}
                 resetForm={() => {
                   if (!uploadLock.current && !operationLock.current) {
@@ -130,12 +124,12 @@ export default function EditMovieSeries() {
                 movies={movieAdmin.movies}
                 onEdit={(item) => {
                   void runAdminOperation(() =>
-                    movieAdmin.handleEditClick(item)
+                    movieAdmin.handleEditClick(item),
                   );
                 }}
                 onDelete={(id) => {
                   void runAdminOperation(() =>
-                    movieAdmin.handleDeleteMovie(id)
+                    movieAdmin.handleDeleteMovie(id),
                   );
                 }}
               />
@@ -162,7 +156,6 @@ export default function EditMovieSeries() {
                 uploading={uploading}
                 onUploadBusy={onUploadBusy}
                 beginUpload={beginUpload}
-
                 updateField={seriesAdmin.updateField}
                 updateEpisode={seriesAdmin.updateEpisode}
                 addEpisode={seriesAdmin.addEpisode}
@@ -170,9 +163,7 @@ export default function EditMovieSeries() {
                 handleSubmit={(event) => {
                   event.preventDefault();
 
-                  void runAdminOperation(() =>
-                    seriesAdmin.handleSubmit(event)
-                  );
+                  void runAdminOperation(() => seriesAdmin.handleSubmit(event));
                 }}
                 resetForm={() => {
                   if (!uploadLock.current && !operationLock.current) {
@@ -185,12 +176,12 @@ export default function EditMovieSeries() {
                 series={seriesAdmin.series}
                 onEdit={(item) => {
                   void runAdminOperation(() =>
-                    seriesAdmin.handleEditClick(item)
+                    seriesAdmin.handleEditClick(item),
                   );
                 }}
                 onDelete={(id) => {
                   void runAdminOperation(() =>
-                    seriesAdmin.handleDeleteSeries(id)
+                    seriesAdmin.handleDeleteSeries(id),
                   );
                 }}
               />

@@ -105,8 +105,7 @@ export default function VideoPlayer({
     blocked: Boolean(sessionError),
   });
 
-  const playbackDisabled =
-    replacing || Boolean(sessionError || refreshError);
+  const playbackDisabled = replacing || Boolean(sessionError || refreshError);
 
   const handleEpisodeChange = (episode: IEpisode) => {
     pendingAutoPlayRef.current = null;
@@ -201,11 +200,7 @@ export default function VideoPlayer({
         </div>
       )}
 
-      {replacing && (
-        <div role="status">
-          Memperbarui akses video...
-        </div>
-      )}
+      {replacing && <div role="status">Memperbarui akses video...</div>}
 
       <div className="video-screen">
         <video
@@ -245,7 +240,7 @@ export default function VideoPlayer({
             showControls ? "controls-visible" : "controls-hidden"
           }`}
           disabled={playbackDisabled}
-              onClick={handlePlayPause}
+          onClick={handlePlayPause}
           title={isPlaying ? "Pause" : "Play"}
         >
           {isPlaying ? "❚❚" : "▶"}
@@ -285,16 +280,27 @@ export default function VideoPlayer({
 
         <div className="video-control-content">
           <div className="video-control-left">
-            <button type="button" disabled={playbackDisabled}
-              onClick={handlePlayPause}>
+            <button
+              type="button"
+              disabled={playbackDisabled}
+              onClick={handlePlayPause}
+            >
               {isPlaying ? "❚❚" : "▶"}
             </button>
 
-            <button type="button" disabled={playbackDisabled} onClick={handleRewind}>
+            <button
+              type="button"
+              disabled={playbackDisabled}
+              onClick={handleRewind}
+            >
               ↶ 10
             </button>
 
-            <button type="button" disabled={playbackDisabled} onClick={handleForward}>
+            <button
+              type="button"
+              disabled={playbackDisabled}
+              onClick={handleForward}
+            >
               10 ↷
             </button>
 

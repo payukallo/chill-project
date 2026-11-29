@@ -8,12 +8,7 @@ const MiB = 1024 * 1024;
 export const uploadRules = {
   image: {
     maxSize: 10 * MiB,
-    types: [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/avif",
-    ],
+    types: ["image/jpeg", "image/png", "image/webp", "image/avif"],
   },
   video: {
     maxSize: 500 * MiB,
@@ -41,10 +36,7 @@ interface CompleteResponse {
   };
 }
 
-export function validateUploadFile(
-  file: File,
-  kind: UploadKind,
-) {
+export function validateUploadFile(file: File, kind: UploadKind) {
   const rule = uploadRules[kind];
 
   if (!rule.types.includes(file.type)) {
@@ -56,9 +48,7 @@ export function validateUploadFile(
   }
 
   if (file.size > rule.maxSize) {
-    throw new Error(
-      `Ukuran maksimum ${rule.maxSize / MiB} MiB`,
-    );
+    throw new Error(`Ukuran maksimum ${rule.maxSize / MiB} MiB`);
   }
 }
 
@@ -80,12 +70,7 @@ export async function uploadAdminMedia(
     { signal },
   );
 
-  const {
-    key,
-    uploadUrl,
-    uploadToken,
-    headers,
-  } = presign.data.data;
+  const { key, uploadUrl, uploadToken, headers } = presign.data.data;
 
   // Gunakan XMLHttpRequest langsung ke R2.
   // JWT Chill tidak dikirim ke R2.
@@ -94,8 +79,7 @@ export async function uploadAdminMedia(
 
     const abort = () => xhr.abort();
 
-    const cleanup = () =>
-      signal.removeEventListener("abort", abort);
+    const cleanup = () => signal.removeEventListener("abort", abort);
 
     xhr.open("PUT", uploadUrl);
 
@@ -109,12 +93,7 @@ export async function uploadAdminMedia(
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
         onProgress(
-          Math.min(
-            99,
-            Math.round(
-              (event.loaded / event.total) * 100,
-            ),
-          ),
+          Math.min(99, Math.round((event.loaded / event.total) * 100)),
         );
       }
     };
@@ -125,9 +104,7 @@ export async function uploadAdminMedia(
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve();
       } else {
-        reject(
-          new Error(`Upload R2 gagal (HTTP ${xhr.status})`),
-        );
+        reject(new Error(`Upload R2 gagal (HTTP ${xhr.status})`));
       }
     };
 
@@ -190,7 +167,5 @@ export function getUploadError(error: unknown) {
     return "Permintaan upload gagal";
   }
 
-  return error instanceof Error
-    ? error.message
-    : "Upload gagal";
+  return error instanceof Error ? error.message : "Upload gagal";
 }

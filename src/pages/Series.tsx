@@ -200,7 +200,7 @@ export default function SeriesPage() {
           history={history}
         />
 
-         <MoviesContainer
+        <MoviesContainer
           movies={movieFree}
           headTitle="Series Gratis"
           on_click={handleOpenPopupBottom}
