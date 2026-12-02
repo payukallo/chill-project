@@ -159,7 +159,7 @@
     width: 309px;
     min-height: 400px;
     border-radius: 16px;
-    padding: 40px;
+    padding: 24px 20px;
     gap: 12px;
   }
 
@@ -180,9 +180,5 @@
   .verification-form {
     gap: 8px;
   }
-
-  .email-verification-card {
-    padding: 24px 20px;
-    gap: 16px;
-  }
+  
 }
