@@ -1,0 +1,236 @@
+.catalog-filter-section {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 16px;
+  color: #fff;
+}
+
+.catalog-toolbar,
+.catalog-toolbar-actions,
+.catalog-panel-header,
+.catalog-panel-actions,
+.catalog-search-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.catalog-toolbar,
+.catalog-panel-header {
+  justify-content: space-between;
+}
+
+.catalog-toolbar h2,
+.catalog-panel-header h3 {
+  margin: 0;
+}
+
+.catalog-icon-button,
+.catalog-filter-button,
+.catalog-primary-button,
+.catalog-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #ffffff30;
+  border-radius: 24px;
+  color: #fff;
+  background: #222529;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.catalog-icon-button {
+  width: 40px;
+  padding: 8px;
+}
+
+.catalog-filter-count {
+  min-width: 20px;
+  padding: 2px 4px;
+  border-radius: 12px;
+  background: #0f1e93;
+  text-align: center;
+  font-size: 11px;
+}
+
+.catalog-search-panel,
+.catalog-filter-panel {
+  margin-top: 12px;
+}
+
+.catalog-search-input {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+  padding: 0 14px;
+  min-height: 40px;
+  border: 1px solid #ffffff30;
+  border-radius: 24px;
+  background: #222529;
+}
+
+.catalog-search-input input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font: inherit;
+}
+
+.catalog-filter-panel {
+  max-width: 560px;
+  margin-left: auto;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #ffffff20;
+  background: #222529;
+}
+
+.catalog-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.catalog-filter-fields label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.catalog-filter-fields select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  background: #181a1c;
+  color: #fff;
+  font: inherit;
+}
+
+.catalog-panel-actions button {
+  flex: 1;
+}
+
+.catalog-primary-button {
+  background: #0f1e93;
+}
+
+.catalog-secondary-button {
+  background: transparent;
+}
+
+.catalog-filter-section button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.catalog-filter-section button:focus-visible,
+.catalog-filter-section input:focus-visible,
+.catalog-filter-section select:focus-visible {
+  outline: 2px solid #8397ff;
+  outline-offset: 2px;
+}
+
+.catalog-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.catalog-active-filters span {
+  padding: 6px 12px;
+  border: 1px solid #ffffff25;
+  border-radius: 20px;
+  background: #222529;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.catalog-reset-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #c1c2c4;
+  cursor: pointer;
+}
+
+.catalog-filter-results {
+  width: 100%;
+  min-width: 0;
+}
+
+.catalog-filter-results > p {
+  margin-bottom: 12px;
+}
+
+.catalog-search-input input:focus-visible {
+  outline: none;
+}
+
+.catalog-search-input:focus-within {
+  border-color: #8397ff;
+  box-shadow: 0 0 0 1px #8397ff;
+}
+
+@media (max-width: 580px) {
+  .catalog-filter-section {
+    gap: 12px;
+  }
+
+  .catalog-toolbar-actions {
+    gap: 8px;
+  }
+
+  .catalog-icon-button,
+  .catalog-filter-button,
+  .catalog-primary-button,
+  .catalog-secondary-button {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .catalog-icon-button {
+    width: 36px;
+    padding: 6px;
+  }
+
+  .catalog-filter-panel {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+  }
+
+  .catalog-filter-fields {
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .catalog-filter-fields label,
+  .catalog-filter-fields select,
+  .catalog-search-input input {
+    font-size: 12px;
+  }
+}

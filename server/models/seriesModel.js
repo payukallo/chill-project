@@ -1,4 +1,5 @@
 const db = require("../db");
+const { buildCatalogQuery } = require("../utils/catalogQuery");
 const {
   acquireCleanupLock,
   protectCatalogUploads,
@@ -6,19 +7,21 @@ const {
 
 // GET: Mengambil semua series
 
-const getAllSeries = async () => {
+const getAllSeries = async (query = {}) => {
+  const catalog = buildCatalogQuery(query);
   const connection = await db.getConnection();
 
   try {
     // Query 1: Semua serial
-    const [seriesRows] = await connection.query(`
+    const [seriesRows] = await connection.execute(`
       SELECT m.*
       FROM media_new AS m
       INNER JOIN series_new AS s
         ON s.media_id = m.id
       WHERE m.media_type = 'series'
-      ORDER BY m.id
-    `);
+      ${catalog.where}
+      ORDER BY ${catalog.orderBy}
+    `, catalog.params);
 
     if (seriesRows.length === 0) {
       return [];

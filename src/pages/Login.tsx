@@ -18,6 +18,7 @@ interface ILoginResponse {
   user: {
     id: number;
     username: string;
+    fullname: string | null;
     email: string;
     role: "admin" | "user";
   };
@@ -34,15 +35,15 @@ export default function LoginPage() {
     if (isLoading) return;
 
     const formData = new FormData(event.currentTarget);
-    const username = String(formData.get("username") ?? "")
+    const identifier = String(formData.get("username") ?? "")
       .trim()
       .toLowerCase();
 
     const password = String(formData.get("password") ?? "");
 
     // Validasi input
-    if (!username || !password) {
-      alert("Username dan kata sandi wajib diisi!");
+    if (!identifier || !password) {
+      alert("Username atau email dan kata sandi wajib diisi!");
       return;
     }
 
@@ -50,8 +51,12 @@ export default function LoginPage() {
 
     try {
       // Login melalui Express API
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+
       const response = await api.post<ILoginResponse>("/users/login", {
-        username,
+        ...(isEmail
+          ? { email: identifier }
+          : { username: identifier }),
         password,
       });
 
@@ -73,13 +78,37 @@ export default function LoginPage() {
       // Redirect ke Home
       navigate("/");
     } catch (error) {
-      console.error("Login gagal:", error);
+      // Jangan mencetak credential dari Axios error.
 
       if (axios.isAxiosError(error)) {
         const status = error.response?.status;
 
-        if (status === 401) {
-          alert("Username atau password salah");
+        if (
+          status === 403 &&
+          error.response?.data?.code === "EMAIL_NOT_VERIFIED"
+        ) {
+          const isEmail =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+
+          navigate("/verify-email", {
+            replace: true,
+            state: isEmail
+              ? { email: identifier }
+              : {},
+          });
+
+          return;
+        }
+
+        if (status === 400) {
+          alert(
+            error.response?.data?.message ||
+              "Format login tidak valid."
+          );
+        } else if (status === 429) {
+          alert("Terlalu banyak percobaan login. Silakan coba lagi nanti.");
+        } else if (status === 401) {
+          alert("Username, email, atau password salah");
         } else if (!error.response) {
           alert("Tidak dapat terhubung ke server. Silakan coba lagi.");
         } else {
@@ -105,7 +134,7 @@ export default function LoginPage() {
       >
         <Logo />
         <Title title="Masuk" subTitle="Selamat datang kembali!" />
-        <UserName autoComplete="username" />
+        <UserName autoComplete="username" allowEmail />
         <div className="password-container">
           <Password paraPassword="Kata Sandi" inputName="password" />
           <NewAccount />

@@ -136,7 +136,7 @@ const getMyListByUserId = async (userId) => {
 };
 
 // Menambahkan film atau series ke My List
-const addToMyList = async (userId, mediaId, mediaType) => {
+const addToMyList = async (userId, mediaId, _mediaType) => {
   const [result] = await db.execute(
     `INSERT INTO my_list_new (user_id, media_id)
      VALUES (?, ?)`,

@@ -3,7 +3,7 @@ const AppError = require("../utils/AppError");
 
 // Menghapus URL video dari data katalog publik
 const sanitizePublicMovie = (movie) => {
-  const { video_url, ...publicMovie } = movie;
+  const { video_url: _video_url, ...publicMovie } = movie;
 
   return publicMovie;
 };
@@ -11,7 +11,7 @@ const sanitizePublicMovie = (movie) => {
 // GET: Mengambil semua film untuk katalog publik
 const getMovies = async (req, res, next) => {
   try {
-    const movies = await movieModel.getAllMovies();
+    const movies = await movieModel.getAllMovies(req.query);
 
     const publicMovies = movies.map(sanitizePublicMovie);
 

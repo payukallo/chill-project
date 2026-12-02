@@ -3,13 +3,13 @@ const seriesModel = require("../models/seriesModel");
 
 // Menghapus URL video dari katalog Series publik
 const sanitizePublicSeries = (series) => {
-  const { video_url, episodes, ...publicSeries } = series;
+  const { video_url: _video_url, episodes, ...publicSeries } = series;
 
   return {
     ...publicSeries,
     episodes: Array.isArray(episodes)
       ? episodes.map((episode) => {
-          const { video_url, ...publicEpisode } = episode;
+          const { video_url: _video_url, ...publicEpisode } = episode;
 
           return publicEpisode;
         })
@@ -20,7 +20,7 @@ const sanitizePublicSeries = (series) => {
 // GET: Mengambil semua Series untuk katalog publik
 const getSeries = async (req, res, next) => {
   try {
-    const series = await seriesModel.getAllSeries();
+    const series = await seriesModel.getAllSeries(req.query);
 
     const publicSeries = series.map(sanitizePublicSeries);
 

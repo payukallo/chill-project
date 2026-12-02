@@ -1,32 +1,46 @@
+import "../assets/styles/profileEmailVerification.css";
 import { useState } from "react";
 import type { ChangeEvent, RefObject } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
 export interface IUserUpdateContainer {
   username: string;
+  fullname: string;
   email: string;
+  originalEmail: string;
+  pendingEmail: string | null;
+  emailVerifiedAt: string | null;
+  emailVerificationRequired: boolean;
+  currentPassword: string;
+  onCurrentPasswordChange: (value: string) => void;
+  onResendPendingEmail: () => void;
+  onCancelPendingEmail: () => void;
   oldPassword: string;
   newPassword: string;
   profileImage: string;
 
   editUsername: boolean;
+  editFullname: boolean;
   editEmail: boolean;
   editOldPassword: boolean;
   editPassword: boolean;
   isSaving: boolean;
 
   usernameRef: RefObject<HTMLInputElement | null>;
+  fullnameRef: RefObject<HTMLInputElement | null>;
   emailRef: RefObject<HTMLInputElement | null>;
   oldPasswordRef: RefObject<HTMLInputElement | null>;
   newPasswordRef: RefObject<HTMLInputElement | null>;
 
   onPhotoChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onUsernameChange: (value: string) => void;
+  onFullnameChange: (value: string) => void;
   onEmailChange: (value: string) => void;
   onOldPasswordChange: (value: string) => void;
   onNewPasswordChange: (value: string) => void;
 
   onEditUsername: () => void;
+  onEditFullname: () => void;
   onEditEmail: () => void;
   onEditOldPassword: () => void;
   onEditPassword: () => void;
@@ -36,25 +50,38 @@ export interface IUserUpdateContainer {
 
 export function UserUpdateContainer({
   username,
+  fullname,
   email,
+  originalEmail,
+  pendingEmail,
+  emailVerifiedAt,
+  emailVerificationRequired,
+  currentPassword,
+  onCurrentPasswordChange,
+  onResendPendingEmail,
+  onCancelPendingEmail,
   oldPassword,
   newPassword,
   profileImage,
   editUsername,
+  editFullname,
   editEmail,
   editOldPassword,
   editPassword,
   isSaving,
   usernameRef,
+  fullnameRef,
   emailRef,
   oldPasswordRef,
   newPasswordRef,
   onPhotoChange,
   onUsernameChange,
+  onFullnameChange,
   onEmailChange,
   onOldPasswordChange,
   onNewPasswordChange,
   onEditUsername,
+  onEditFullname,
   onEditEmail,
   onEditOldPassword,
   onEditPassword,
@@ -63,6 +90,10 @@ export function UserUpdateContainer({
 }: IUserUpdateContainer) {
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+
+  const emailChanged =
+    email.trim().toLowerCase() !== originalEmail.trim().toLowerCase();
 
   return (
     <div className="user-update">
@@ -91,6 +122,34 @@ export function UserUpdateContainer({
           </div>
         </div>
 
+        {/* FULLNAME */}
+        <div className="input-profile">
+          <div>
+            <label htmlFor="profile-fullname">Nama Lengkap</label>
+
+            <input
+              ref={fullnameRef}
+              type="text"
+              name="fullname"
+              id="profile-fullname"
+              value={fullname}
+              placeholder="Masukkan nama lengkap"
+              autoComplete="name"
+              readOnly={!editFullname}
+              onChange={(e) => onFullnameChange(e.target.value)}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={onEditFullname}
+            title="Edit nama lengkap"
+            disabled={isSaving}
+          >
+            &#128393;
+          </button>
+        </div>
+
         {/* USERNAME */}
         <div className="input-profile">
           <div>
@@ -117,24 +176,119 @@ export function UserUpdateContainer({
         </div>
 
         {/* EMAIL */}
-        <div className="input-profile">
-          <div>
-            <label htmlFor="email">Email</label>
+        <div className="input-profile profile-email">
+          <div className="profile-email-wrapper">
+            <div>
+              <label htmlFor="email">Email</label>
 
-            <input
-              ref={emailRef}
-              type="email"
-              name="email"
-              id="email"
-              value={email}
-              readOnly={!editEmail}
-              onChange={(e) => onEmailChange(e.target.value)}
-            />
+              <input
+                ref={emailRef}
+                type="email"
+                name="email"
+                id="email"
+                value={email}
+                readOnly={!editEmail}
+                onChange={(e) => onEmailChange(e.target.value)}
+              />
+            </div>
+
+            <button type="button" onClick={onEditEmail} title="Edit email">
+              &#128393;
+            </button>
           </div>
+          {originalEmail && (
+            <div className="profile-email-verification">
+              <span className="profile-email-status">
+                {emailVerifiedAt
+                  ? "Email terverifikasi"
+                  : emailVerificationRequired
+                    ? "Email belum terverifikasi"
+                    : "Email aktif"}
+              </span>
 
-          <button type="button" onClick={onEditEmail} title="Edit email">
-            &#128393;
-          </button>
+              {pendingEmail && (
+                <div className="profile-pending-email" role="status">
+                  <strong>Menunggu verifikasi email baru</strong>
+
+                  <span className="profile-pending-address">
+                    {pendingEmail}
+                  </span>
+
+                  <small>
+                    Email lama tetap aktif sampai email baru berhasil
+                    diverifikasi.
+                  </small>
+                </div>
+              )}
+
+              {(emailChanged || pendingEmail) && (
+                <div className="profile-confirm-email">
+                  <label htmlFor="email-current-password">
+                    Konfirmasi Kata Sandi
+                  </label>
+
+                  <div className="profile-password-wrapper">
+                    <input
+                      id="email-current-password"
+                      type={showCurrentPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      placeholder="Masukkan kata sandi saat ini"
+                      value={currentPassword}
+                      disabled={isSaving}
+                      onChange={(event) =>
+                        onCurrentPasswordChange(event.target.value)
+                      }
+                    />
+
+                    <button
+                      className="profile-password-toggle"
+                      type="button"
+                      onClick={() =>
+                        setShowCurrentPassword((previous) => !previous)
+                      }
+                      aria-label={
+                        showCurrentPassword
+                          ? "Sembunyikan kata sandi konfirmasi"
+                          : "Tampilkan kata sandi konfirmasi"
+                      }
+                      aria-pressed={showCurrentPassword}
+                    >
+                      {showCurrentPassword ? (
+                        <Eye size={20} />
+                      ) : (
+                        <EyeOff size={20} />
+                      )}
+                    </button>
+                  </div>
+
+                  {emailChanged && (
+                    <small>Email baru akan aktif setelah diverifikasi.</small>
+                  )}
+                </div>
+              )}
+
+              {pendingEmail && !emailChanged && (
+                <div className="profile-pending-actions">
+                  <button
+                    type="button"
+                    onClick={onResendPendingEmail}
+                    disabled={isSaving || !currentPassword}
+                  >
+                    Kirim Ulang
+                  </button>
+
+                  <button
+                    type="button"
+                    className="profile-cancel-email"
+                    onClick={onCancelPendingEmail}
+                    disabled={isSaving || !currentPassword}
+                  >
+                    Batalkan
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* PASSWORD LAMA */}

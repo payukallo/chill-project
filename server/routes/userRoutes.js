@@ -6,7 +6,22 @@ const uploadAvatar = require("../middlewares/uploadAvatar");
 const {
   loginLimiter,
   registerLimiter,
+  verifyEmailLimiter,
+  resendVerificationLimiter,
+  changeEmailLimiter,
+  forgotPasswordLimiter,
+  resetPasswordLimiter,
+  loginIdentityLimiter,
+  forgotEmailLimiter,
+  resendEmailLimiter,
+  changeEmailAccountLimiter,
+  changePasswordAccountLimiter,
 } = require("../middlewares/authRateLimiter");
+
+const {
+  forgotPassword,
+  resetPassword,
+} = require("../controllers/passwordResetController");
 
 const {
   register,
@@ -15,14 +30,66 @@ const {
   updateProfile,
   changePassword,
   uploadProfileImage,
+  verifyEmail,
+  resendVerification,
 } = require("../controllers/userController");
 
 router.post("/register", registerLimiter, register);
-router.post("/login", loginLimiter, login);
+router.post(
+  "/login",
+  loginLimiter,
+  loginIdentityLimiter,
+  login,
+);
+
+router.post(
+  "/forgot-password",
+  forgotPasswordLimiter,
+  forgotEmailLimiter,
+  forgotPassword,
+);
+
+router.post(
+  "/reset-password",
+  resetPasswordLimiter,
+  resetPassword,
+);
+
+router.post(
+  "/verify-email",
+  verifyEmailLimiter,
+  verifyEmail,
+);
+
+router.post(
+  "/resend-verification",
+  resendVerificationLimiter,
+  resendEmailLimiter,
+  resendVerification,
+);
 
 router.get("/profile", protect, getProfile);
-router.patch("/profile", protect, updateProfile);
-router.patch("/change-password", protect, changePassword);
+router.patch(
+  "/profile",
+  protect,
+  (req, res, next) => {
+    if (req.body?.currentPassword !== undefined) {
+      return changeEmailLimiter(
+        req,
+        res,
+        () => changeEmailAccountLimiter(req, res, next),
+      );
+    }
+    return next();
+  },
+  updateProfile,
+);
+router.patch(
+  "/change-password",
+  protect,
+  changePasswordAccountLimiter,
+  changePassword,
+);
 
 // Upload foto profil
 router.patch("/profile/avatar", protect, uploadAvatar, uploadProfileImage);

@@ -5,18 +5,23 @@ const db = require("../db");
 const protect = async (req, res, next) => {
   try {
     // 1. Mengambil token dari Header Authorization
+    res.set("Cache-Control", "no-store");
+
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (typeof authHeader !== "string") {
       return next(new AppError("Token tidak ditemukan", 401));
     }
 
-    // 2. Mengambil token
-    const token = authHeader.split(" ")[1];
+    // Hanya menerima satu Bearer JWT.
+    const match = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i
+      .exec(authHeader);
 
-    if (!token) {
-      return next(new AppError("Token tidak ditemukan", 401));
+    if (!match) {
+      return next(new AppError("Token tidak valid", 401));
     }
+
+    const token = match[1];
 
     // 3. Memastikan JWT_SECRET tersedia
     if (!process.env.JWT_SECRET) {
@@ -26,7 +31,24 @@ const protect = async (req, res, next) => {
     }
 
     // 4. Memverifikasi JWT
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET,
+      {
+        algorithms: ["HS256"],
+      },
+    );
+
+    if (
+      !decoded ||
+      typeof decoded !== "object" ||
+      !Number.isSafeInteger(decoded.exp) ||
+      decoded.exp <= 0
+    ) {
+      return next(
+        new AppError("Token tidak valid atau kedaluwarsa", 401),
+      );
+    }
 
     // 5. Memastikan token memiliki identitas dan versi sesi yang valid
     if (
@@ -42,7 +64,9 @@ const protect = async (req, res, next) => {
 
     // 6. Mengambil versi sesi terbaru dari MySQL
     const [rows] = await db.execute(
-      `SELECT id, username, role, session_version
+      `SELECT id, username, role, session_version,
+              email_verification_required,
+              email_verified_at
        FROM users
        WHERE id = ?
        LIMIT 1`,
@@ -65,11 +89,21 @@ const protect = async (req, res, next) => {
       );
     }
 
+    if (
+      Number(user.email_verification_required) === 1 &&
+      !user.email_verified_at
+    ) {
+      return next(
+        new AppError("Email belum diverifikasi", 403),
+      );
+    }
+
     // 8. Menyimpan identitas pengguna terbaru
     req.user = {
       id: user.id,
       username: user.username,
       role: user.role,
+      session_version: user.session_version,
     };
 
     next();

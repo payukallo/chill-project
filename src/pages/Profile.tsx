@@ -19,25 +19,38 @@ import type { IResponseMovie } from "../components/type/IResponMovies.js";
 const ProfilePage = () => {
   const {
     username,
+    fullname,
     email,
+    originalEmail,
+    pendingEmail,
+    emailVerifiedAt,
+    emailVerificationRequired,
+    currentPassword,
+    setCurrentPassword,
+    handleResendPendingEmail,
+    handleCancelPendingEmail,
     oldPassword,
     newPassword,
     profileImage,
     editUsername,
+    editFullname,
     editEmail,
     editOldPassword,
     editPassword,
     isSaving,
     usernameRef,
+    fullnameRef,
     emailRef,
     oldPasswordRef,
     newPasswordRef,
 
     setUsername,
+    setFullname,
     setEmail,
     setOldPassword,
     setNewPassword,
     handleEditUsername,
+    handleEditFullname,
     handleEditEmail,
     handleEditOldPassword,
     handleEditPassword,
@@ -131,7 +144,20 @@ const ProfilePage = () => {
 
       <ProfileContainer
         username={username}
+        fullname={fullname}
+        editFullname={editFullname}
+        fullnameRef={fullnameRef}
+        onFullnameChange={setFullname}
+        onEditFullname={handleEditFullname}
         email={email}
+        originalEmail={originalEmail}
+        pendingEmail={pendingEmail}
+        emailVerifiedAt={emailVerifiedAt}
+        emailVerificationRequired={emailVerificationRequired}
+        currentPassword={currentPassword}
+        onCurrentPasswordChange={setCurrentPassword}
+        onResendPendingEmail={handleResendPendingEmail}
+        onCancelPendingEmail={handleCancelPendingEmail}
         editEmail={editEmail}
         editOldPassword={editOldPassword}
         oldPassword={oldPassword}

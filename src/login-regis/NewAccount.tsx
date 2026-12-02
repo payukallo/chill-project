@@ -9,7 +9,7 @@ export function NewAccount() {
           Daftar
         </NavLink>
       </span>
-      <a href="">Lupa kata sandi?</a>
+      <NavLink to="/forgot-password">Lupa kata sandi?</NavLink>
     </div>
   );
 }

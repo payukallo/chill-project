@@ -1,4 +1,5 @@
 const db = require("../db");
+const { buildCatalogQuery } = require("../utils/catalogQuery");
 const {
   acquireCleanupLock,
   protectCatalogUploads,
@@ -92,7 +93,8 @@ const saveRecommendations = async (connection, movieId, recommendations) => {
 
 // Mengambil semua film
 
-const getAllMovies = async () => {
+const getAllMovies = async (query = {}) => {
+  const catalog = buildCatalogQuery(query);
   const connection = await db.getConnection();
 
   try {
@@ -118,7 +120,9 @@ const getAllMovies = async () => {
        FROM media_new m
        JOIN movies_new mn ON m.id = mn.media_id
        WHERE m.media_type = 'movie'
-       ORDER BY m.id`,
+       ${catalog.where}
+       ORDER BY ${catalog.orderBy}`,
+      catalog.params,
     );
 
     if (movies.length === 0) {

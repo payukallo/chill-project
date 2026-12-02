@@ -1,0 +1,128 @@
+.profile-email-verification {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.profile-email-status {
+  font-size: 14px;
+  color: #4ade80;
+}
+
+.profile-pending-email {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #6b5830;
+  border-radius: 10px;
+  background: #eab3080b;
+}
+
+.profile-pending-email strong {
+  color: #eab308;
+  font-size: 13px;
+}
+
+.profile-pending-address {
+  color: #ffffff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.profile-email-verification small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #c1c2c4;
+}
+
+.profile-confirm-email {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.profile-confirm-email label {
+  font-size: 13px;
+}
+
+.profile-confirm-email input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 42px 12px 12px;
+  border: 1px solid #55575b;
+  border-radius: 8px;
+  background: #222426;
+  color: #ffffff;
+  font: inherit;
+}
+
+.profile-confirm-email input:focus-visible {
+  outline: 2px solid #8294ff;
+  outline-offset: 2px;
+}
+
+.profile-pending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-pending-actions button {
+  background: transparent;
+  border: 1px solid #55575b;
+  color: #a5b4fc;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profile-pending-actions .profile-cancel-email {
+  color: #f87171;
+}
+
+.profile-pending-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.profile-email-verification {
+  flex-shrink: 0;
+}
+
+.profile-confirm-email {
+  width: 100%;
+}
+
+.profile-confirm-email .profile-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.profile-confirm-email .profile-password-wrapper input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.profile-confirm-email .profile-password-wrapper .profile-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #bcbcbc;
+  cursor: pointer;
+}

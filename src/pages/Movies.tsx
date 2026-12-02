@@ -7,6 +7,7 @@ import { getMovies } from "../components/type/MovieApi";
 import type { IResponseMovie } from "../components/type/IResponMovies";
 import { ContinueMovie } from "../components/Continue";
 import { MoviesContainer } from "../components/MoviesContainer";
+import { CatalogFilter } from "../components/CatalogFilter";
 import { useContinueWatching } from "../components/hooks/UseContinueWatching";
 import { MoviePopupContent } from "../components/MoviePopupContent";
 
@@ -128,6 +129,19 @@ export default function MoviesPage() {
       <Header movies={movieHeader} on_click={handleOpenPopupTop} />
 
       <div className="content">
+        <CatalogFilter
+          catalog={allMovies}
+          mediaLabel="Film"
+          fetchCatalog={getMovies}
+          renderResults={(results) => (
+            <MoviesContainer
+              movies={results}
+              on_click={handleOpenPopupBottom}
+              headTitle="Hasil Pencarian"
+              history={history}
+            />
+          )}
+        />
         {!continueLoading && continueMovies.length > 0 && (
           <ContinueMovie
             movies={continueMovies}

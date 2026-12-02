@@ -14,13 +14,20 @@ export function ProtectedRoute() {
 // Melindungi halaman khusus admin
 export function AdminRoute() {
   const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user") || "null");
 
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
-  if (user?.role !== "admin") {
+  try {
+    const user = JSON.parse(
+      localStorage.getItem("user") || "null",
+    );
+
+    if (user?.role !== "admin") {
+      return <Navigate to="/" replace />;
+    }
+  } catch {
     return <Navigate to="/" replace />;
   }
 

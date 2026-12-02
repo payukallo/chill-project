@@ -65,6 +65,7 @@ function normalizeObjectKey(value) {
   if (
     /^[a-z][a-z0-9+.-]*:/i.test(raw) ||
     raw.startsWith("//") ||
+    // eslint-disable-next-line no-control-regex -- Reject unsafe object key characters.
     /[?#\\%\x00-\x1f\x7f]/.test(raw)
   ) {
     throw new Error("INVALID_MEDIA_PATH");

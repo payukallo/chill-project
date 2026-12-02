@@ -6,6 +6,7 @@ import { Footer } from "../layouts/Footer";
 import { getSeries } from "../components/type/MovieApi";
 import { ContinueMovie } from "../components/Continue";
 import { MoviesContainer } from "../components/MoviesContainer";
+import { CatalogFilter } from "../components/CatalogFilter";
 import { useContinueWatching } from "../components/hooks/UseContinueWatching";
 import type {
   IResponseMovie,
@@ -163,6 +164,19 @@ export default function SeriesPage() {
       />
 
       <div className="content">
+        <CatalogFilter
+          catalog={allSeries}
+          mediaLabel="Series"
+          fetchCatalog={getSeries}
+          renderResults={(results) => (
+            <MoviesContainer
+              movies={results}
+              on_click={handleOpenPopupBottom}
+              headTitle="Hasil Pencarian"
+              history={history}
+            />
+          )}
+        />
         {!continueLoading && continueSeries.length > 0 && (
           <ContinueMovie
             movies={continueSeries}

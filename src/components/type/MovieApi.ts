@@ -2,7 +2,18 @@ import { resolveImageUrl } from "../utils/r2ImageUrl";
 import type { IResponseMovie } from "../type/IResponMovies";
 import { api } from "../utils/axiosApi";
 
-export async function getMovies(): Promise<IResponseMovie[]> {
+export interface ICatalogQuery {
+  genre?: string;
+  year?: number;
+  isPremium?: boolean;
+  search?: string;
+  sortBy?: "id" | "title" | "rating" | "year";
+  order?: "asc" | "desc";
+}
+
+export async function getMovies(
+  params?: ICatalogQuery
+): Promise<IResponseMovie[]> {
   try {
     const response = await api.get<
       {
@@ -23,7 +34,7 @@ export async function getMovies(): Promise<IResponseMovie[]> {
         age_rating: string | null;
         cast_members: string | null;
       }[]
-    >("/movies");
+    >("/movies", { params });
 
     return response.data.map((item) => ({
       id: item.id,
@@ -50,7 +61,9 @@ export async function getMovies(): Promise<IResponseMovie[]> {
   }
 }
 
-export async function getSeries(): Promise<IResponseMovie[]> {
+export async function getSeries(
+  params?: ICatalogQuery
+): Promise<IResponseMovie[]> {
   try {
     const response = await api.get<
       {
@@ -72,7 +85,7 @@ export async function getSeries(): Promise<IResponseMovie[]> {
         duration: string | null;
         episodes: IResponseMovie["episodes"] | null;
       }[]
-    >("/series");
+    >("/series", { params });
 
     return response.data.map((item) => ({
       id: item.id,

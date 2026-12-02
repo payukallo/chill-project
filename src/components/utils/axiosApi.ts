@@ -39,6 +39,31 @@ api.interceptors.response.use(
       requestUrl.includes("/users/login") ||
       requestUrl.includes("/users/register");
 
+    // Password konfirmasi yang salah bukan berarti
+    // JWT atau sesi login tidak valid.
+    const responseMessage = error.response?.data?.message;
+    const method = error.config?.method?.toLowerCase();
+
+    const isPasswordConfirmationFailure =
+      status === 401 &&
+      method === "patch" &&
+      (
+        (
+          requestUrl === "/users/profile" &&
+          responseMessage ===
+            "Password konfirmasi tidak benar"
+        ) ||
+        (
+          requestUrl === "/users/change-password" &&
+          responseMessage ===
+            "Password lama tidak benar"
+        )
+      );
+
+    if (isPasswordConfirmationFailure) {
+      return Promise.reject(error);
+    }
+
     // Pastikan request menggunakan JWT sebelum melakukan logout
     const authorization = error.config?.headers?.Authorization;
     const requestToken =
