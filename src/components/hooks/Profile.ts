@@ -8,17 +8,11 @@ export function useProfile() {
   const username = useProfileStore((state) => state.username);
   const fullname = useProfileStore((state) => state.fullname);
   const email = useProfileStore((state) => state.email);
-  const originalEmail = useProfileStore(
-    (state) => state.originalEmail
-  );
-  const pendingEmail = useProfileStore(
-    (state) => state.pendingEmail
-  );
-  const emailVerifiedAt = useProfileStore(
-    (state) => state.emailVerifiedAt
-  );
+  const originalEmail = useProfileStore((state) => state.originalEmail);
+  const pendingEmail = useProfileStore((state) => state.pendingEmail);
+  const emailVerifiedAt = useProfileStore((state) => state.emailVerifiedAt);
   const emailVerificationRequired = useProfileStore(
-    (state) => state.emailVerificationRequired
+    (state) => state.emailVerificationRequired,
   );
   const profileImage = useProfileStore((state) => state.profileImage);
   const isSaving = useProfileStore((state) => state.isSaving);
@@ -33,8 +27,7 @@ export function useProfile() {
   );
 
   // Local form
-  const [currentPassword, setCurrentPassword] =
-    useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
 
   const emailActionInProgress = useRef(false);
 
@@ -104,8 +97,7 @@ export function useProfile() {
     if (isSaving || emailActionInProgress.current) return;
 
     const emailChanged =
-      email.trim().toLowerCase() !==
-      originalEmail.trim().toLowerCase();
+      email.trim().toLowerCase() !== originalEmail.trim().toLowerCase();
 
     if (emailChanged && !currentPassword) {
       alert("Masukkan kata sandi untuk mengubah email.");
@@ -128,7 +120,6 @@ export function useProfile() {
 
       alert(message);
     } catch (error) {
-
       if (axios.isAxiosError(error)) {
         alert(
           error.response?.data?.message ||
@@ -146,9 +137,7 @@ export function useProfile() {
     }
   }
 
-  async function handlePendingEmailAction(
-    action: "resend" | "cancel",
-  ) {
+  async function handlePendingEmailAction(action: "resend" | "cancel") {
     if (isSaving || emailActionInProgress.current) return;
 
     const current = useProfileStore.getState();
@@ -173,9 +162,7 @@ export function useProfile() {
     try {
       const message = await updateProfile(
         current.originalUsername,
-        action === "cancel"
-          ? current.originalEmail
-          : current.pendingEmail,
+        action === "cancel" ? current.originalEmail : current.pendingEmail,
         undefined,
         currentPassword,
         action === "cancel",
@@ -188,10 +175,7 @@ export function useProfile() {
       alert(message);
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        alert(
-          error.response?.data?.message ??
-            "Permintaan belum berhasil."
-        );
+        alert(error.response?.data?.message ?? "Permintaan belum berhasil.");
       } else if (error instanceof Error) {
         alert(error.message);
       } else {

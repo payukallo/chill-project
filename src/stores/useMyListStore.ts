@@ -1,8 +1,8 @@
+import axios from "axios";
 import { resolveImageUrl } from "../components/utils/r2ImageUrl";
 import { create } from "zustand";
-import axios from "axios";
-import type { IResponseMovie } from "../components/type/IResponMovies";
 import { api } from "../components/utils/axiosApi";
+import type { IResponseMovie } from "../components/type/IResponMovies";
 
 export interface IMyListMovie extends Omit<IResponseMovie, "id"> {
   id: string;

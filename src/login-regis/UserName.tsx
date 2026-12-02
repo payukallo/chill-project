@@ -3,10 +3,7 @@ interface IUserName {
   allowEmail?: boolean;
 }
 
-export function UserName({
-  autoComplete,
-  allowEmail = false,
-}: IUserName) {
+export function UserName({ autoComplete, allowEmail = false }: IUserName) {
   return (
     <div className="user-name body-large-medium">
       <label htmlFor="username">
@@ -18,9 +15,7 @@ export function UserName({
         type="text"
         name="username"
         placeholder={
-          allowEmail
-            ? "Masukkan username atau email"
-            : "Masukkan username"
+          allowEmail ? "Masukkan username atau email" : "Masukkan username"
         }
         required
         autoComplete={autoComplete}

@@ -1,4 +1,3 @@
-import { DropDownHeader } from "./Genre";
 import LogoVolume from "../assets/logo/mute-volume.png";
 import LogoInfo from "../assets/logo/!.png";
 import type { IResponseMovie } from "./type/IResponMovies";
@@ -33,10 +32,7 @@ export function Header({
       {movies.map((item) => (
         <header key={`${item.type}-${item.id}`}>
           <img src={item.banner_url} alt={item.title} />
-
           <div className="header">
-            <DropDownHeader />
-
             <div className="head-bottom">
               <div className="head-text">
                 <h1 className="heading-1 head-title">{item.title}</h1>

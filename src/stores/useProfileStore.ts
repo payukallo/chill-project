@@ -1,7 +1,7 @@
-import { create } from "zustand";
 import axios from "axios";
-import { api } from "../components/utils/axiosApi";
 import ProfileImg from "../assets/logo/profile.png";
+import { create } from "zustand";
+import { api } from "../components/utils/axiosApi";
 
 interface IProfileStore {
   userId: number | null;
@@ -161,15 +161,11 @@ export const useProfileStore = create<IProfileStore>((set, get) => ({
 
     if (
       fullname !== undefined &&
-      (
-        !newFullname ||
+      (!newFullname ||
         Array.from(newFullname).length > 100 ||
-        /[\u0000-\u001f\u007f-\u009f]/u.test(fullname)
-      )
+        /[\u0000-\u001f\u007f-\u009f]/u.test(fullname))
     ) {
-      throw new Error(
-        "Nama lengkap wajib diisi, maksimal 100 karakter."
-      );
+      throw new Error("Nama lengkap wajib diisi, maksimal 100 karakter.");
     }
 
     if (!newUsername || !newEmail) {
@@ -181,28 +177,18 @@ export const useProfileStore = create<IProfileStore>((set, get) => ({
       newUsername.length > 50 ||
       newUsername.includes("@")
     ) {
-      throw new Error(
-        "Username harus 3-50 karakter dan tidak mengandung @."
-      );
+      throw new Error("Username harus 3-50 karakter dan tidak mengandung @.");
     }
 
-    if (
-      newEmail.length > 255 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)
-    ) {
+    if (newEmail.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
       throw new Error("Format email tidak valid.");
     }
 
     if (
-      (
-        newEmail !== originalEmail.trim().toLowerCase() ||
-        cancelPendingEmail
-      ) &&
+      (newEmail !== originalEmail.trim().toLowerCase() || cancelPendingEmail) &&
       !currentPassword
     ) {
-      throw new Error(
-        "Konfirmasi kata sandi diperlukan."
-      );
+      throw new Error("Konfirmasi kata sandi diperlukan.");
     }
 
     try {
@@ -211,15 +197,9 @@ export const useProfileStore = create<IProfileStore>((set, get) => ({
       const response = await api.patch<IProfileResponse>("/users/profile", {
         username: newUsername,
         email: newEmail,
-        ...(newFullname !== undefined
-          ? { fullname: newFullname }
-          : {}),
-        ...(currentPassword !== undefined
-          ? { currentPassword }
-          : {}),
-        ...(cancelPendingEmail
-          ? { cancelPendingEmail: true }
-          : {}),
+        ...(newFullname !== undefined ? { fullname: newFullname } : {}),
+        ...(currentPassword !== undefined ? { currentPassword } : {}),
+        ...(cancelPendingEmail ? { cancelPendingEmail: true } : {}),
       });
 
       const updatedUser = response.data.user;
@@ -236,14 +216,12 @@ export const useProfileStore = create<IProfileStore>((set, get) => ({
         originalFullname: updatedUser.fullname ?? "",
         originalEmail: updatedUser.email,
         pendingEmail: updatedUser.pending_email ?? null,
-        emailVerifiedAt:
-          updatedUser.email_verified_at ?? null,
+        emailVerifiedAt: updatedUser.email_verified_at ?? null,
         emailVerificationRequired:
           Number(updatedUser.email_verification_required) === 1,
       });
 
-      return response.data.message ??
-        "Profil berhasil diperbarui.";
+      return response.data.message ?? "Profil berhasil diperbarui.";
     } finally {
       set({ isSaving: false });
     }
@@ -267,7 +245,7 @@ export const useProfileStore = create<IProfileStore>((set, get) => ({
       new TextEncoder().encode(newPassword).length > 72
     ) {
       throw new Error(
-        "Password baru minimal 8 karakter dan maksimal 72 bytes."
+        "Password baru minimal 8 karakter dan maksimal 72 bytes.",
       );
     }
 
@@ -300,7 +278,6 @@ export const useProfileStore = create<IProfileStore>((set, get) => ({
       // Backend membatalkan pending email
       // secara atomik ketika password berubah.
       set({ pendingEmail: null });
-
     } finally {
       set({ isSaving: false });
     }

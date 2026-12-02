@@ -54,9 +54,7 @@ export default function LoginPage() {
       const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
 
       const response = await api.post<ILoginResponse>("/users/login", {
-        ...(isEmail
-          ? { email: identifier }
-          : { username: identifier }),
+        ...(isEmail ? { email: identifier } : { username: identifier }),
         password,
       });
 
@@ -87,24 +85,18 @@ export default function LoginPage() {
           status === 403 &&
           error.response?.data?.code === "EMAIL_NOT_VERIFIED"
         ) {
-          const isEmail =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+          const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
 
           navigate("/verify-email", {
             replace: true,
-            state: isEmail
-              ? { email: identifier }
-              : {},
+            state: isEmail ? { email: identifier } : {},
           });
 
           return;
         }
 
         if (status === 400) {
-          alert(
-            error.response?.data?.message ||
-              "Format login tidak valid."
-          );
+          alert(error.response?.data?.message || "Format login tidak valid.");
         } else if (status === 429) {
           alert("Terlalu banyak percobaan login. Silakan coba lagi nanti.");
         } else if (status === 401) {

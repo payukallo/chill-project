@@ -8,6 +8,10 @@
   color: #fff;
 }
 
+.catalog-toolbar {
+  padding: 10px 80px;
+}
+
 .catalog-toolbar,
 .catalog-toolbar-actions,
 .catalog-panel-header,
@@ -119,6 +123,7 @@
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 12px;
+  padding-right: 20px;
   border: 1px solid #ffffff30;
   border-radius: 8px;
   background: #181a1c;

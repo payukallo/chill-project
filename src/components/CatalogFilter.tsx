@@ -1,3 +1,7 @@
+import "../assets/styles/catalogFilter.css";
+import type { ICatalogQuery } from "./type/MovieApi";
+import type { IResponseMovie } from "./type/IResponMovies";
+import { useCatalogQuery } from "./hooks/useCatalogQuery";
 import { useId, useState, useRef, useEffect } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
@@ -7,12 +11,6 @@ import {
   ChevronUp,
   X,
 } from "lucide-react";
-
-import type { ICatalogQuery } from "./type/MovieApi";
-import type { IResponseMovie } from "./type/IResponMovies";
-import { useCatalogQuery } from "./hooks/useCatalogQuery";
-
-import "../assets/styles/catalogFilter.css";
 
 interface ICatalogFilterProps {
   catalog: IResponseMovie[];

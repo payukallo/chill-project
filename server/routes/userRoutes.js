@@ -35,12 +35,7 @@ const {
 } = require("../controllers/userController");
 
 router.post("/register", registerLimiter, register);
-router.post(
-  "/login",
-  loginLimiter,
-  loginIdentityLimiter,
-  login,
-);
+router.post("/login", loginLimiter, loginIdentityLimiter, login);
 
 router.post(
   "/forgot-password",
@@ -49,17 +44,9 @@ router.post(
   forgotPassword,
 );
 
-router.post(
-  "/reset-password",
-  resetPasswordLimiter,
-  resetPassword,
-);
+router.post("/reset-password", resetPasswordLimiter, resetPassword);
 
-router.post(
-  "/verify-email",
-  verifyEmailLimiter,
-  verifyEmail,
-);
+router.post("/verify-email", verifyEmailLimiter, verifyEmail);
 
 router.post(
   "/resend-verification",
@@ -74,10 +61,8 @@ router.patch(
   protect,
   (req, res, next) => {
     if (req.body?.currentPassword !== undefined) {
-      return changeEmailLimiter(
-        req,
-        res,
-        () => changeEmailAccountLimiter(req, res, next),
+      return changeEmailLimiter(req, res, () =>
+        changeEmailAccountLimiter(req, res, next),
       );
     }
     return next();

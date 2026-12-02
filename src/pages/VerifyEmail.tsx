@@ -1,17 +1,10 @@
 import "../assets/styles/emailVerification.css";
-
 import axios from "axios";
+import { Logo } from "../login-regis/Logo";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation } from "react-router";
-import {
-  Mail,
-  MailCheck,
-  CircleCheck,
-  CircleAlert,
-} from "lucide-react";
-
-import { Logo } from "../login-regis/Logo";
+import { Mail, MailCheck, CircleCheck, CircleAlert } from "lucide-react";
 
 import {
   verifyEmail,
@@ -29,48 +22,34 @@ const TOKEN_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function getInitialToken() {
-  return new URLSearchParams(
-    window.location.hash.slice(1),
-  ).get("token") ?? "";
+  return new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
 }
 
-function getInitialView(
-  token: string,
-): VerificationView {
+function getInitialView(token: string): VerificationView {
   if (!token) return "check-email";
 
-  return TOKEN_PATTERN.test(token)
-    ? "confirm"
-    : "invalid";
+  return TOKEN_PATTERN.test(token) ? "confirm" : "invalid";
 }
 
 function getRetryAfter(error: unknown) {
   if (!axios.isAxiosError(error)) return 60;
 
-  const value = Number(
-    error.response?.headers?.["retry-after"],
-  );
+  const value = Number(error.response?.headers?.["retry-after"]);
 
-  return Number.isFinite(value) && value > 0
-    ? Math.ceil(value)
-    : 60;
+  return Number.isFinite(value) && value > 0 ? Math.ceil(value) : 60;
 }
 
 export default function VerifyEmailPage() {
   const location = useLocation();
 
-  const [token, setToken] =
-    useState(getInitialToken);
+  const [token, setToken] = useState(getInitialToken);
 
-  const [view, setView] =
-    useState<VerificationView>(
-      () => getInitialView(token),
-    );
+  const [view, setView] = useState<VerificationView>(() =>
+    getInitialView(token),
+  );
 
   const [email, setEmail] = useState(
-    typeof location.state?.email === "string"
-      ? location.state.email
-      : "",
+    typeof location.state?.email === "string" ? location.state.email : "",
   );
 
   const [password, setPassword] = useState("");
@@ -89,8 +68,7 @@ export default function VerifyEmailPage() {
       window.history.replaceState(
         window.history.state,
         "",
-        window.location.pathname +
-          window.location.search,
+        window.location.pathname + window.location.search,
       );
     }
   }, []);
@@ -99,31 +77,19 @@ export default function VerifyEmailPage() {
     if (!retryAt) return;
 
     function updateCountdown() {
-      setCooldown(
-        Math.max(
-          0,
-          Math.ceil(
-            (retryAt - Date.now()) / 1000,
-          ),
-        ),
-      );
+      setCooldown(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
     }
 
     updateCountdown();
 
-    const timer = window.setInterval(
-      updateCountdown,
-      1000,
-    );
+    const timer = window.setInterval(updateCountdown, 1000);
 
     return () => window.clearInterval(timer);
   }, [retryAt]);
 
   function startCooldown(seconds: number) {
     setCooldown(seconds);
-    setRetryAt(
-      Date.now() + seconds * 1000,
-    );
+    setRetryAt(Date.now() + seconds * 1000);
   }
 
   function openResend() {
@@ -135,10 +101,7 @@ export default function VerifyEmailPage() {
   }
 
   async function handleVerify() {
-    if (
-      requestInProgress.current ||
-      cooldown > 0
-    ) return;
+    if (requestInProgress.current || cooldown > 0) return;
 
     if (!TOKEN_PATTERN.test(token)) {
       setToken("");
@@ -169,28 +132,25 @@ export default function VerifyEmailPage() {
           setHasError(true);
           setMessage(
             "Alamat email tidak dapat digunakan. " +
-            "Jika ini perubahan email, " +
-            "ajukan alamat lain melalui Profil.",
+              "Jika ini perubahan email, " +
+              "ajukan alamat lain melalui Profil.",
           );
         } else if (status === 429) {
           startCooldown(getRetryAfter(error));
           setHasError(true);
           setMessage(
             "Terlalu banyak percobaan. " +
-            "Silakan tunggu sebelum mencoba lagi.",
+              "Silakan tunggu sebelum mencoba lagi.",
           );
         } else {
           setHasError(true);
           setMessage(
-            "Verifikasi belum dapat diselesaikan. " +
-            "Silakan coba kembali.",
+            "Verifikasi belum dapat diselesaikan. " + "Silakan coba kembali.",
           );
         }
       } else {
         setHasError(true);
-        setMessage(
-          "Terjadi kesalahan saat verifikasi.",
-        );
+        setMessage("Terjadi kesalahan saat verifikasi.");
       }
     } finally {
       requestInProgress.current = false;
@@ -198,29 +158,16 @@ export default function VerifyEmailPage() {
     }
   }
 
-  async function handleResend(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleResend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (
-      requestInProgress.current ||
-      cooldown > 0
-    ) return;
+    if (requestInProgress.current || cooldown > 0) return;
 
-    const cleanEmail =
-      email.trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
 
-    if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-        cleanEmail,
-      ) ||
-      !password
-    ) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !password) {
       setHasError(true);
-      setMessage(
-        "Email dan kata sandi wajib diisi.",
-      );
+      setMessage("Email dan kata sandi wajib diisi.");
       return;
     }
 
@@ -230,36 +177,27 @@ export default function VerifyEmailPage() {
     setHasError(false);
 
     try {
-      await resendVerification(
-        cleanEmail,
-        password,
-      );
+      await resendVerification(cleanEmail, password);
 
       setMessage(
         "Jika data akun sesuai dan verifikasi " +
-        "diperlukan, email akan dikirim. " +
-        "Periksa inbox dan folder Spam.",
+          "diperlukan, email akan dikirim. " +
+          "Periksa inbox dan folder Spam.",
       );
 
       startCooldown(60);
     } catch (error) {
       setHasError(true);
 
-      if (
-        axios.isAxiosError(error) &&
-        error.response?.status === 429
-      ) {
+      if (axios.isAxiosError(error) && error.response?.status === 429) {
         startCooldown(getRetryAfter(error));
 
         setMessage(
           "Terlalu banyak permintaan. " +
-          "Silakan tunggu sebelum mencoba lagi.",
+            "Silakan tunggu sebelum mencoba lagi.",
         );
       } else {
-        setMessage(
-          "Permintaan belum berhasil. " +
-          "Silakan coba kembali.",
-        );
+        setMessage("Permintaan belum berhasil. " + "Silakan coba kembali.");
       }
     } finally {
       setPassword("");
@@ -268,8 +206,7 @@ export default function VerifyEmailPage() {
     }
   }
 
-  const isLoggedIn =
-    Boolean(localStorage.getItem("token"));
+  const isLoggedIn = Boolean(localStorage.getItem("token"));
 
   return (
     <main className="email-verification-page">
@@ -278,31 +215,17 @@ export default function VerifyEmailPage() {
 
         {view === "check-email" && (
           <>
-            <Mail
-              className="verification-icon"
-              size={52}
-              aria-hidden="true"
-            />
+            <Mail className="verification-icon" size={52} aria-hidden="true" />
 
             <h1>Periksa Email Anda</h1>
 
-            <p>
-              Buka link verifikasi yang dikirim
-              ke alamat email Anda.
-            </p>
+            <p>Buka link verifikasi yang dikirim ke alamat email Anda.</p>
 
-            {email && (
-              <strong
-                className="verification-address"
-              >
-                {email}
-              </strong>
-            )}
+            {email && <strong className="verification-address">{email}</strong>}
 
             <p>
-              Belum menerima email?
-              Periksa folder Spam atau
-              minta pengiriman ulang.
+              Belum menerima email? Periksa folder Spam atau minta pengiriman
+              ulang.
             </p>
 
             <button
@@ -325,10 +248,7 @@ export default function VerifyEmailPage() {
 
             <h1>Verifikasi Email</h1>
 
-            <p>
-              Konfirmasi alamat email
-              untuk akun Chill Anda.
-            </p>
+            <p>Konfirmasi alamat email untuk akun Chill Anda.</p>
 
             <button
               className="verification-primary"
@@ -344,8 +264,7 @@ export default function VerifyEmailPage() {
             </button>
 
             <small>
-              Link berlaku selama 24 jam
-              dan hanya dapat digunakan sekali.
+              Link berlaku selama 24 jam dan hanya dapat digunakan sekali.
             </small>
           </>
         )}
@@ -361,8 +280,7 @@ export default function VerifyEmailPage() {
             <h1>Verifikasi Berhasil</h1>
 
             <p>
-              Email Anda berhasil diverifikasi.
-              Silakan lanjutkan ke akun Chill.
+              Email Anda berhasil diverifikasi. Silakan lanjutkan ke akun Chill.
             </p>
           </>
         )}
@@ -378,8 +296,7 @@ export default function VerifyEmailPage() {
             <h1>Link Tidak Valid</h1>
 
             <p>
-              Link verifikasi tidak valid,
-              kedaluwarsa, atau sudah digunakan.
+              Link verifikasi tidak valid, kedaluwarsa, atau sudah digunakan.
             </p>
 
             <button
@@ -391,61 +308,45 @@ export default function VerifyEmailPage() {
             </button>
 
             <small>
-              Untuk perubahan email,
-              lakukan pengiriman ulang
-              melalui halaman Profil.
+              Untuk perubahan email, lakukan pengiriman ulang melalui halaman
+              Profil.
             </small>
           </>
         )}
 
         {view === "resend" && (
           <>
-            <Mail
-              className="verification-icon"
-              size={52}
-              aria-hidden="true"
-            />
+            <Mail className="verification-icon" size={52} aria-hidden="true" />
 
             <h1>Kirim Ulang Email</h1>
 
-            <p>
-              Masukkan email dan kata sandi
-              akun yang belum diverifikasi.
-            </p>
+            <p>Masukkan email dan kata sandi akun yang belum diverifikasi.</p>
 
             <form
               className="verification-form"
               onSubmit={handleResend}
               aria-busy={busy}
             >
-              <label htmlFor="resend-email">
-                Email
-              </label>
+              <label htmlFor="resend-email">Email</label>
 
               <input
                 id="resend-email"
                 type="email"
                 value={email}
-                onChange={event =>
-                  setEmail(event.target.value)
-                }
+                onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
                 maxLength={255}
                 disabled={busy}
                 required
               />
 
-              <label htmlFor="resend-password">
-                Kata Sandi
-              </label>
+              <label htmlFor="resend-password">Kata Sandi</label>
 
               <input
                 id="resend-password"
                 type="password"
                 value={password}
-                onChange={event =>
-                  setPassword(event.target.value)
-                }
+                onChange={(event) => setPassword(event.target.value)}
                 autoComplete="current-password"
                 disabled={busy}
                 required
@@ -469,9 +370,7 @@ export default function VerifyEmailPage() {
         {message && (
           <div
             className={
-              hasError
-                ? "verification-message error"
-                : "verification-message"
+              hasError ? "verification-message error" : "verification-message"
             }
             role={hasError ? "alert" : "status"}
           >
@@ -483,9 +382,7 @@ export default function VerifyEmailPage() {
           className="verification-secondary"
           to={isLoggedIn ? "/profile" : "/login"}
         >
-          {isLoggedIn
-            ? "Kembali ke Profil"
-            : "Kembali ke Login"}
+          {isLoggedIn ? "Kembali ke Profil" : "Kembali ke Login"}
         </Link>
       </section>
     </main>

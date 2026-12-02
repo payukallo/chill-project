@@ -1,6 +1,5 @@
 const db = require("../db");
 const AppError = require("../utils/AppError");
-
 const { getUploadedObject, readUploadBytes } = require("./r2StorageService");
 const { validateImage, MAX_IMAGE_BYTES } = require("./imageValidationService");
 const { validateVideo, MAX_VIDEO_BYTES } = require("./videoValidationService");

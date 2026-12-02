@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ICatalogQuery } from "../type/MovieApi";
 import type { IResponseMovie } from "../type/IResponMovies";
 
-type CatalogFetcher = (
-  params?: ICatalogQuery
-) => Promise<IResponseMovie[]>;
+type CatalogFetcher = (params?: ICatalogQuery) => Promise<IResponseMovie[]>;
 
 export function useCatalogQuery(fetchCatalog: CatalogFetcher) {
   const [results, setResults] = useState<IResponseMovie[] | null>(null);

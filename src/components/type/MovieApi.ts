@@ -12,7 +12,7 @@ export interface ICatalogQuery {
 }
 
 export async function getMovies(
-  params?: ICatalogQuery
+  params?: ICatalogQuery,
 ): Promise<IResponseMovie[]> {
   try {
     const response = await api.get<
@@ -62,7 +62,7 @@ export async function getMovies(
 }
 
 export async function getSeries(
-  params?: ICatalogQuery
+  params?: ICatalogQuery,
 ): Promise<IResponseMovie[]> {
   try {
     const response = await api.get<

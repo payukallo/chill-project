@@ -14,8 +14,10 @@ const protect = async (req, res, next) => {
     }
 
     // Hanya menerima satu Bearer JWT.
-    const match = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i
-      .exec(authHeader);
+    const match =
+      /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i.exec(
+        authHeader,
+      );
 
     if (!match) {
       return next(new AppError("Token tidak valid", 401));
@@ -31,13 +33,9 @@ const protect = async (req, res, next) => {
     }
 
     // 4. Memverifikasi JWT
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET,
-      {
-        algorithms: ["HS256"],
-      },
-    );
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
 
     if (
       !decoded ||
@@ -45,9 +43,7 @@ const protect = async (req, res, next) => {
       !Number.isSafeInteger(decoded.exp) ||
       decoded.exp <= 0
     ) {
-      return next(
-        new AppError("Token tidak valid atau kedaluwarsa", 401),
-      );
+      return next(new AppError("Token tidak valid atau kedaluwarsa", 401));
     }
 
     // 5. Memastikan token memiliki identitas dan versi sesi yang valid
@@ -93,9 +89,7 @@ const protect = async (req, res, next) => {
       Number(user.email_verification_required) === 1 &&
       !user.email_verified_at
     ) {
-      return next(
-        new AppError("Email belum diverifikasi", 403),
-      );
+      return next(new AppError("Email belum diverifikasi", 403));
     }
 
     // 8. Menyimpan identitas pengguna terbaru

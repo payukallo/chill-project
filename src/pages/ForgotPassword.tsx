@@ -1,12 +1,10 @@
 import "../assets/styles/emailVerification.css";
 import "../assets/styles/passwordReset.css";
-
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
 import { Mail, MailCheck } from "lucide-react";
-
 import { Logo } from "../login-regis/Logo";
 import { forgotPassword } from "../services/passwordResetApi";
 
@@ -25,12 +23,7 @@ export default function ForgotPasswordPage() {
     if (!retryAt) return;
 
     const update = () => {
-      setCooldown(
-        Math.max(
-          0,
-          Math.ceil((retryAt - Date.now()) / 1000),
-        ),
-      );
+      setCooldown(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
     };
 
     update();
@@ -45,9 +38,7 @@ export default function ForgotPasswordPage() {
     setRetryAt(Date.now() + seconds * 1000);
   }
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (requestInProgress.current || cooldown > 0) {
@@ -76,36 +67,27 @@ export default function ForgotPasswordPage() {
       setSent(true);
       setMessage(
         "Jika email terdaftar dan memenuhi syarat, " +
-        "link reset kata sandi akan dikirim. " +
-        "Periksa inbox dan folder Spam.",
+          "link reset kata sandi akan dikirim. " +
+          "Periksa inbox dan folder Spam.",
       );
 
       startCooldown(60);
     } catch (error) {
       setHasError(true);
 
-      if (
-        axios.isAxiosError(error) &&
-        error.response?.status === 429
-      ) {
-        const retry = Number(
-          error.response.headers["retry-after"],
-        );
+      if (axios.isAxiosError(error) && error.response?.status === 429) {
+        const retry = Number(error.response.headers["retry-after"]);
 
         startCooldown(
-          Number.isFinite(retry) && retry > 0
-            ? Math.ceil(retry)
-            : 60,
+          Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : 60,
         );
 
         setMessage(
           "Terlalu banyak permintaan. " +
-          "Silakan tunggu sebelum mencoba kembali.",
+            "Silakan tunggu sebelum mencoba kembali.",
         );
       } else {
-        setMessage(
-          "Permintaan belum berhasil. Silakan coba kembali.",
-        );
+        setMessage("Permintaan belum berhasil. Silakan coba kembali.");
       }
     } finally {
       requestInProgress.current = false;
@@ -113,9 +95,7 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  const isLoggedIn = Boolean(
-    localStorage.getItem("token"),
-  );
+  const isLoggedIn = Boolean(localStorage.getItem("token"));
 
   return (
     <main className="email-verification-page password-reset-page">
@@ -129,20 +109,16 @@ export default function ForgotPasswordPage() {
             aria-hidden="true"
           />
         ) : (
-          <Mail
-            className="verification-icon"
-            size={52}
-            aria-hidden="true"
-          />
+          <Mail className="verification-icon" size={52} aria-hidden="true" />
         )}
 
-        <h1>
+        <span className="heading-2">
           {sent ? "Periksa Email Anda" : "Lupa Kata Sandi"}
-        </h1>
+        </span>
 
-        <p>
-          Masukkan alamat email resmi akun Chill Anda
-          untuk mendapatkan link reset kata sandi.
+        <p className="body-large-medium">
+          Masukkan alamat email resmi akun Chill Anda untuk mendapatkan link
+          reset kata sandi.
         </p>
 
         <form
@@ -160,7 +136,7 @@ export default function ForgotPasswordPage() {
             autoComplete="email"
             maxLength={255}
             value={email}
-            onChange={event => {
+            onChange={(event) => {
               setEmail(event.target.value);
               setSent(false);
               setMessage("");
@@ -187,9 +163,7 @@ export default function ForgotPasswordPage() {
         {message && (
           <div
             className={
-              hasError
-                ? "verification-message error"
-                : "verification-message"
+              hasError ? "verification-message error" : "verification-message"
             }
             role={hasError ? "alert" : "status"}
           >
@@ -197,18 +171,15 @@ export default function ForgotPasswordPage() {
           </div>
         )}
 
-        <small>
-          Link reset berlaku selama 15 menit dan hanya
-          dapat digunakan sekali.
+        <small className="body-large-medium">
+          Link reset berlaku selama 15 menit dan hanya dapat digunakan sekali.
         </small>
 
         <Link
-          className="verification-secondary"
+          className="verification-secondary body-large-medium"
           to={isLoggedIn ? "/profile" : "/login"}
         >
-          {isLoggedIn
-            ? "Kembali ke Profil"
-            : "Kembali ke Login"}
+          {isLoggedIn ? "Kembali ke Profil" : "Kembali ke Login"}
         </Link>
       </section>
     </main>

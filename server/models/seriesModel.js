@@ -13,7 +13,8 @@ const getAllSeries = async (query = {}) => {
 
   try {
     // Query 1: Semua serial
-    const [seriesRows] = await connection.execute(`
+    const [seriesRows] = await connection.execute(
+      `
       SELECT m.*
       FROM media_new AS m
       INNER JOIN series_new AS s
@@ -21,7 +22,9 @@ const getAllSeries = async (query = {}) => {
       WHERE m.media_type = 'series'
       ${catalog.where}
       ORDER BY ${catalog.orderBy}
-    `, catalog.params);
+    `,
+      catalog.params,
+    );
 
     if (seriesRows.length === 0) {
       return [];

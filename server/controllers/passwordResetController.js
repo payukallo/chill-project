@@ -1,8 +1,5 @@
 const bcrypt = require("bcrypt");
-
-const {
-  scheduleBackgroundTask,
-} = require("../utils/backgroundTask");
+const { scheduleBackgroundTask } = require("../utils/backgroundTask");
 const userModel = require("../models/userModel");
 
 const {
@@ -16,8 +13,7 @@ const {
 const isValidEmail = (email) =>
   typeof email === "string" &&
   email.length <= 255 &&
-  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i
-    .test(email);
+  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email);
 
 const isValidPassword = (password) =>
   typeof password === "string" &&
@@ -52,45 +48,35 @@ const forgotPassword = async (req, res, next) => {
           "Jika email terdaftar dan memenuhi syarat, link reset kata sandi akan dikirim.",
       });
 
-    scheduleBackgroundTask(
-      "forgot-password",
-      async () => {
-        const user =
-          await userModel.findUserByEmail(cleanEmail);
+    scheduleBackgroundTask("forgot-password", async () => {
+      const user = await userModel.findUserByEmail(cleanEmail);
 
-        if (!user) return;
+      if (!user) return;
 
-        if (
-          Number(user.email_verification_required) === 1 &&
-          !user.email_verified_at
-        ) {
-          return;
-        }
+      if (
+        Number(user.email_verification_required) === 1 &&
+        !user.email_verified_at
+      ) {
+        return;
+      }
 
-        const { token, tokenHash } =
-          await createResetToken();
+      const { token, tokenHash } = await createResetToken();
 
-        getResetPasswordUrl(token);
+      getResetPasswordUrl(token);
 
-        const stored =
-          await userModel.storePasswordResetToken({
-            userId: user.id,
-            email: user.email,
-            passwordHash: user.password,
-            tokenHash,
-          });
+      const stored = await userModel.storePasswordResetToken({
+        userId: user.id,
+        email: user.email,
+        passwordHash: user.password,
+        tokenHash,
+      });
 
-        if (!stored) return;
+      if (!stored) return;
 
-        await sendPasswordResetEmail(
-          user.email,
-          token,
-        );
-      },
-    );
+      await sendPasswordResetEmail(user.email, token);
+    });
 
     return genericResponse();
-
   } catch (error) {
     next(error);
   }
@@ -105,8 +91,7 @@ const resetPassword = async (req, res, next) => {
     const invalidToken = () =>
       res.status(400).json({
         code: "INVALID_RESET_TOKEN",
-        message:
-          "Link reset kata sandi tidak valid atau kedaluwarsa",
+        message: "Link reset kata sandi tidak valid atau kedaluwarsa",
       });
 
     if (!isValidResetToken(token)) {
@@ -123,27 +108,20 @@ const resetPassword = async (req, res, next) => {
 
     const tokenHash = hashResetToken(token);
 
-    const active =
-      await userModel.isPasswordResetTokenActive(
-        tokenHash,
-      );
+    const active = await userModel.isPasswordResetTokenActive(tokenHash);
 
     if (!active) {
       return invalidToken();
     }
 
-    const passwordHash = await bcrypt.hash(
-      newPassword,
-      12,
-    );
+    const passwordHash = await bcrypt.hash(newPassword, 12);
 
     // Token diperiksa kembali dan dikonsumsi
     // secara atomik di database.
-    const reset =
-      await userModel.consumePasswordResetToken(
-        tokenHash,
-        passwordHash,
-      );
+    const reset = await userModel.consumePasswordResetToken(
+      tokenHash,
+      passwordHash,
+    );
 
     if (!reset) {
       return invalidToken();
@@ -151,10 +129,8 @@ const resetPassword = async (req, res, next) => {
 
     return res.status(200).json({
       status: "success",
-      message:
-        "Kata sandi berhasil direset. Silakan login kembali.",
+      message: "Kata sandi berhasil direset. Silakan login kembali.",
     });
-
   } catch (error) {
     next(error);
   }

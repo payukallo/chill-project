@@ -1,12 +1,6 @@
 const db = require("../db");
 
-const createUser = async (
-  username,
-  email,
-  password,
-  fullname,
-  tokenHash,
-) => {
+const createUser = async (username, email, password, fullname, tokenHash) => {
   if (!/^[0-9a-f]{64}$/.test(tokenHash ?? "")) {
     throw new Error("Invalid verification token hash");
   }
@@ -39,10 +33,9 @@ const findUserByUsername = async (username) => {
 };
 
 const findUserByEmail = async (email) => {
-  const [rows] = await db.execute(
-    "SELECT * FROM users WHERE email = ?",
-    [email],
-  );
+  const [rows] = await db.execute("SELECT * FROM users WHERE email = ?", [
+    email,
+  ]);
 
   return rows[0];
 };
@@ -124,12 +117,7 @@ const updatePassword = async (
          email_verification_required = 0
          OR email_verified_at IS NOT NULL
        )`,
-    [
-      hashedPassword,
-      id,
-      expectedPasswordHash,
-      sessionVersion,
-    ],
+    [hashedPassword, id, expectedPasswordHash, sessionVersion],
   );
 
   return result;
@@ -195,12 +183,7 @@ const incrementSessionVersion = async (
            email_verification_required = 0
            OR email_verified_at IS NOT NULL
          )`,
-      [
-        userId,
-        expectedPasswordHash,
-        expectedEmail,
-        expectedUsername,
-      ],
+      [userId, expectedPasswordHash, expectedEmail, expectedUsername],
     );
 
     if (result.affectedRows !== 1) {
@@ -265,11 +248,7 @@ const verifyEmailToken = async (tokenHash) => {
 };
 
 // Rotasi token dan cooldown resend 60 detik per akun.
-const rotateEmailVerificationToken = async (
-  userId,
-  email,
-  tokenHash,
-) => {
+const rotateEmailVerificationToken = async (userId, email, tokenHash) => {
   const [result] = await db.execute(
     `UPDATE users
      SET email_verification_token_hash = ?,
@@ -369,12 +348,7 @@ const cancelPendingEmail = async ({
          email_verification_required = 0
          OR email_verified_at IS NOT NULL
        )`,
-    [
-      userId,
-      expectedPendingEmail,
-      passwordHash,
-      sessionVersion,
-    ],
+    [userId, expectedPendingEmail, passwordHash, sessionVersion],
   );
 
   return result.affectedRows === 1;
@@ -411,12 +385,7 @@ const storePasswordResetToken = async ({
              INTERVAL 840 SECOND
            )
        )`,
-    [
-      tokenHash,
-      userId,
-      email,
-      passwordHash,
-    ],
+    [tokenHash, userId, email, passwordHash],
   );
 
   return result.affectedRows === 1;
@@ -443,10 +412,7 @@ const isPasswordResetTokenActive = async (tokenHash) => {
 // Konsumsi token dan reset password secara atomik.
 // Pemeriksaan token diulang dalam UPDATE untuk
 // mencegah race condition dan token replay.
-const consumePasswordResetToken = async (
-  tokenHash,
-  newPasswordHash,
-) => {
+const consumePasswordResetToken = async (tokenHash, newPasswordHash) => {
   if (!/^[0-9a-f]{64}$/.test(tokenHash ?? "")) {
     throw new Error("Invalid password reset token hash");
   }
@@ -479,10 +445,7 @@ const consumePasswordResetToken = async (
          email_verification_required = 0
          OR email_verified_at IS NOT NULL
        )`,
-    [
-      newPasswordHash,
-      tokenHash,
-    ],
+    [newPasswordHash, tokenHash],
   );
 
   return result.affectedRows === 1;

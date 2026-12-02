@@ -1,7 +1,6 @@
 import VideoPlayer from "../components/VideoPlayer";
 import PremiumVideoPlayer from "../components/PremiumVideoPlayer";
 import { useWatchPlayback } from "../components/hooks/UseWatchPlayback";
-
 export type { IEpisode } from "../components/type/IResponMovies";
 
 export default function WatchMoviePage() {

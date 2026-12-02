@@ -1,10 +1,9 @@
-const {
-  scheduleBackgroundTask,
-} = require("../utils/backgroundTask");
+const { scheduleBackgroundTask } = require("../utils/backgroundTask");
 
 // Dummy hash untuk menyamakan pekerjaan bcrypt
 // ketika identitas login tidak ditemukan.
-const DUMMY_PASSWORD_HASH = "$2b$12$qhnymMp4a86nDpb7FRKETucrSKNypy8GJtL6SmaN4SoVT/s/vqIea";
+const DUMMY_PASSWORD_HASH =
+  "$2b$12$qhnymMp4a86nDpb7FRKETucrSKNypy8GJtL6SmaN4SoVT/s/vqIea";
 
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
@@ -20,14 +19,12 @@ const {
 } = require("../services/emailVerificationService");
 
 const requiresVerification = (user) =>
-  Number(user.email_verification_required) === 1 &&
-  !user.email_verified_at;
+  Number(user.email_verification_required) === 1 && !user.email_verified_at;
 
 const isValidEmail = (email) =>
   typeof email === "string" &&
   email.length <= 255 &&
-  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i
-    .test(email);
+  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email);
 
 async function deliverVerification(email, token) {
   try {
@@ -102,10 +99,7 @@ const register = async (req, res, next) => {
     }
 
     // 6. Validasi password
-    if (
-      password.length < 8 ||
-      Buffer.byteLength(password, "utf8") > 72
-    ) {
+    if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
       return res.status(400).json({
         message: "Password minimal 8 karakter dan maksimal 72 bytes",
       });
@@ -115,8 +109,7 @@ const register = async (req, res, next) => {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     // 8. Simpan pengguna
-    const { token, tokenHash } =
-      await createVerificationToken();
+    const { token, tokenHash } = await createVerificationToken();
 
     getVerificationUrl(token);
 
@@ -128,10 +121,7 @@ const register = async (req, res, next) => {
       tokenHash,
     );
 
-    const emailSent = await deliverVerification(
-      cleanEmail,
-      token,
-    );
+    const emailSent = await deliverVerification(cleanEmail, token);
 
     return res.status(201).json({
       message: emailSent
@@ -155,11 +145,7 @@ const login = async (req, res, next) => {
     const hasEmail = email !== undefined;
 
     // Wajib menggunakan tepat satu identitas.
-    if (
-      hasUsername === hasEmail ||
-      typeof password !== "string" ||
-      !password
-    ) {
+    if (hasUsername === hasEmail || typeof password !== "string" || !password) {
       return res.status(400).json({
         message: "Username atau email dan password wajib diisi dengan benar",
       });
@@ -175,19 +161,13 @@ const login = async (req, res, next) => {
 
     const cleanIdentifier = identifier.trim().toLowerCase();
 
-    if (
-      !cleanIdentifier ||
-      cleanIdentifier.length > (hasEmail ? 255 : 50)
-    ) {
+    if (!cleanIdentifier || cleanIdentifier.length > (hasEmail ? 255 : 50)) {
       return res.status(400).json({
         message: "Format identitas login tidak valid",
       });
     }
 
-    if (
-      hasEmail &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanIdentifier)
-    ) {
+    if (hasEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanIdentifier)) {
       return res.status(400).json({
         message: "Format email tidak valid",
       });
@@ -198,13 +178,9 @@ const login = async (req, res, next) => {
       : await userModel.findUserByUsername(cleanIdentifier);
 
     // Tetap jalankan bcrypt ketika akun tidak ditemukan.
-    const comparisonHash =
-      user?.password ?? DUMMY_PASSWORD_HASH;
+    const comparisonHash = user?.password ?? DUMMY_PASSWORD_HASH;
 
-    const isPasswordValid = await bcrypt.compare(
-      password,
-      comparisonHash,
-    );
+    const isPasswordValid = await bcrypt.compare(password, comparisonHash);
 
     if (!user || !isPasswordValid) {
       return res.status(401).json({
@@ -220,13 +196,12 @@ const login = async (req, res, next) => {
       });
     }
 
-    const sessionVersion =
-      await userModel.incrementSessionVersion(
-        user.id,
-        user.password,
-        user.email,
-        user.username,
-      );
+    const sessionVersion = await userModel.incrementSessionVersion(
+      user.id,
+      user.password,
+      user.email,
+      user.username,
+    );
 
     if (sessionVersion === null) {
       return res.status(409).json({
@@ -260,8 +235,7 @@ const login = async (req, res, next) => {
         email: user.email,
         role: user.role,
         email_verified_at: user.email_verified_at,
-        email_verification_required:
-          user.email_verification_required,
+        email_verification_required: user.email_verification_required,
       },
     });
   } catch (error) {
@@ -306,8 +280,7 @@ const updateProfile = async (req, res, next) => {
       });
     }
 
-    const cleanFullname =
-      fullname === undefined ? null : fullname.trim();
+    const cleanFullname = fullname === undefined ? null : fullname.trim();
 
     if (
       typeof username !== "string" ||
@@ -342,8 +315,7 @@ const updateProfile = async (req, res, next) => {
       });
     }
 
-    const currentUser =
-      await userModel.findUserById(req.user.id);
+    const currentUser = await userModel.findUserById(req.user.id);
 
     if (!currentUser) {
       return res.status(404).json({
@@ -358,34 +330,24 @@ const updateProfile = async (req, res, next) => {
     }
 
     if (cancelPendingEmail) {
-      if (
-        currentUser.email.trim().toLowerCase() !== cleanEmail
-      ) {
+      if (currentUser.email.trim().toLowerCase() !== cleanEmail) {
         return res.status(400).json({
-          message:
-            "Pembatalan harus menggunakan email akun saat ini",
+          message: "Pembatalan harus menggunakan email akun saat ini",
         });
       }
 
-      if (
-        typeof currentPassword !== "string" ||
-        !currentPassword
-      ) {
+      if (typeof currentPassword !== "string" || !currentPassword) {
         return res.status(400).json({
           code: "PASSWORD_CONFIRMATION_REQUIRED",
           message: "Konfirmasi password diperlukan",
         });
       }
 
-      const account =
-        await userModel.findUserWithPassword(req.user.id);
+      const account = await userModel.findUserWithPassword(req.user.id);
 
       if (
         !account ||
-        !(await bcrypt.compare(
-          currentPassword,
-          account.password,
-        ))
+        !(await bcrypt.compare(currentPassword, account.password))
       ) {
         return res.status(401).json({
           message: "Password konfirmasi tidak benar",
@@ -393,19 +355,16 @@ const updateProfile = async (req, res, next) => {
       }
 
       if (currentUser.pending_email) {
-        const cancelled =
-          await userModel.cancelPendingEmail({
-            userId: req.user.id,
-            passwordHash: account.password,
-            sessionVersion: req.user.session_version,
-            expectedPendingEmail:
-              currentUser.pending_email,
-          });
+        const cancelled = await userModel.cancelPendingEmail({
+          userId: req.user.id,
+          passwordHash: account.password,
+          sessionVersion: req.user.session_version,
+          expectedPendingEmail: currentUser.pending_email,
+        });
 
         if (!cancelled) {
           return res.status(409).json({
-            message:
-              "Data akun berubah. Silakan muat ulang profil.",
+            message: "Data akun berubah. Silakan muat ulang profil.",
           });
         }
       }
@@ -419,76 +378,57 @@ const updateProfile = async (req, res, next) => {
     }
 
     // Email baru disimpan sementara hingga terverifikasi.
-    if (
-      currentUser.email.trim().toLowerCase() !== cleanEmail
-    ) {
-      if (
-        typeof currentPassword !== "string" ||
-        !currentPassword
-      ) {
+    if (currentUser.email.trim().toLowerCase() !== cleanEmail) {
+      if (typeof currentPassword !== "string" || !currentPassword) {
         return res.status(400).json({
           code: "PASSWORD_CONFIRMATION_REQUIRED",
           message: "Konfirmasi password untuk mengganti email",
         });
       }
 
-      const account =
-        await userModel.findUserWithPassword(req.user.id);
+      const account = await userModel.findUserWithPassword(req.user.id);
 
       if (
         !account ||
-        !(await bcrypt.compare(
-          currentPassword,
-          account.password,
-        ))
+        !(await bcrypt.compare(currentPassword, account.password))
       ) {
         return res.status(401).json({
           message: "Password konfirmasi tidak benar",
         });
       }
 
-      const { token, tokenHash } =
-        await createVerificationToken();
+      const { token, tokenHash } = await createVerificationToken();
 
       getVerificationUrl(token);
 
-      const existing =
-        await userModel.findUserByEmail(cleanEmail);
+      const existing = await userModel.findUserByEmail(cleanEmail);
 
-      if (
-        existing &&
-        Number(existing.id) !== Number(req.user.id)
-      ) {
+      if (existing && Number(existing.id) !== Number(req.user.id)) {
         return res.status(409).json({
           code: "EMAIL_UNAVAILABLE",
           message: "Alamat email tidak dapat digunakan",
         });
       }
 
-      const changed =
-        await userModel.changeEmailForVerification({
-          userId: req.user.id,
-          username: cleanUsername,
-          fullname: cleanFullname,
-          previousEmail: currentUser.email,
-          newEmail: cleanEmail,
-          passwordHash: account.password,
-          sessionVersion: req.user.session_version,
-          tokenHash,
-        });
+      const changed = await userModel.changeEmailForVerification({
+        userId: req.user.id,
+        username: cleanUsername,
+        fullname: cleanFullname,
+        previousEmail: currentUser.email,
+        newEmail: cleanEmail,
+        passwordHash: account.password,
+        sessionVersion: req.user.session_version,
+        tokenHash,
+      });
 
       if (!changed) {
         return res.status(409).json({
           code: "EMAIL_CHANGE_NOT_AVAILABLE",
-          message:
-            "Tunggu minimal 60 detik atau muat ulang profil.",
+          message: "Tunggu minimal 60 detik atau muat ulang profil.",
         });
       }
 
-      const emailSent = await deliverVerification(
-        cleanEmail,
-        token,
-      );
+      const emailSent = await deliverVerification(cleanEmail, token);
 
       return res.status(200).json({
         status: "success",
@@ -546,10 +486,7 @@ const changePassword = async (req, res, next) => {
     }
 
     // 2. Validasi panjang password baru
-    if (
-      newPassword.length < 8 ||
-      Buffer.byteLength(newPassword, "utf8") > 72
-    ) {
+    if (newPassword.length < 8 || Buffer.byteLength(newPassword, "utf8") > 72) {
       return res.status(400).json({
         status: "fail",
         message: "Password baru minimal 8 karakter dan maksimal 72 bytes",
@@ -590,8 +527,7 @@ const changePassword = async (req, res, next) => {
     if (result.affectedRows !== 1) {
       return res.status(409).json({
         status: "fail",
-        message:
-          "Data akun berubah. Silakan login kembali.",
+        message: "Data akun berubah. Silakan login kembali.",
       });
     }
 
@@ -648,14 +584,9 @@ const verifyEmail = async (req, res, next) => {
     let verified;
 
     try {
-      verified = await userModel.verifyEmailToken(
-        hashToken(token),
-      );
+      verified = await userModel.verifyEmailToken(hashToken(token));
     } catch (error) {
-      if (
-        error.code === "ER_DUP_ENTRY" ||
-        error.errno === 1062
-      ) {
+      if (error.code === "ER_DUP_ENTRY" || error.errno === 1062) {
         return res.status(409).json({
           code: "EMAIL_UNAVAILABLE",
           message: "Alamat email tidak dapat digunakan",
@@ -701,43 +632,31 @@ const resendVerification = async (req, res, next) => {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    scheduleBackgroundTask(
-      "resend-verification",
-      async () => {
-        const user =
-          await userModel.findUserByEmail(cleanEmail);
+    scheduleBackgroundTask("resend-verification", async () => {
+      const user = await userModel.findUserByEmail(cleanEmail);
 
-        if (!user) return;
+      if (!user) return;
 
-        const passwordValid = await bcrypt.compare(
-          password,
-          user.password,
-        );
+      const passwordValid = await bcrypt.compare(password, user.password);
 
-        if (
-          !passwordValid ||
-          !requiresVerification(user)
-        ) {
-          return;
-        }
+      if (!passwordValid || !requiresVerification(user)) {
+        return;
+      }
 
-        const { token, tokenHash } =
-          await createVerificationToken();
+      const { token, tokenHash } = await createVerificationToken();
 
-        getVerificationUrl(token);
+      getVerificationUrl(token);
 
-        const rotated =
-          await userModel.rotateEmailVerificationToken(
-            user.id,
-            user.email,
-            tokenHash,
-          );
+      const rotated = await userModel.rotateEmailVerificationToken(
+        user.id,
+        user.email,
+        tokenHash,
+      );
 
-        if (!rotated) return;
+      if (!rotated) return;
 
-        await deliverVerification(user.email, token);
-      },
-    );
+      await deliverVerification(user.email, token);
+    });
 
     return res.status(200).json({
       status: "success",

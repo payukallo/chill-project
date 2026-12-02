@@ -15,7 +15,6 @@ const {
 } = require("@aws-sdk/client-s3");
 
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
-
 const VIDEO_URL_TTL_SECONDS = 14400;
 
 let client;

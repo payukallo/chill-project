@@ -1,9 +1,5 @@
 const { waitUntil } = require("@vercel/functions");
-
-const ALLOWED_TASKS = new Set([
-  "forgot-password",
-  "resend-verification",
-]);
+const ALLOWED_TASKS = new Set(["forgot-password", "resend-verification"]);
 
 function scheduleBackgroundTask(taskName, task) {
   if (!ALLOWED_TASKS.has(taskName)) {
@@ -20,9 +16,7 @@ function scheduleBackgroundTask(taskName, task) {
     .catch(() => {
       // Jangan mencetak objek error, token,
       // password, email, atau credential.
-      console.error(
-        `[BackgroundTask] ${taskName} failed`,
-      );
+      console.error(`[BackgroundTask] ${taskName} failed`);
     });
 
   // Pertahankan lifecycle pada Vercel.

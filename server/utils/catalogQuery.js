@@ -29,10 +29,7 @@ function buildCatalogQuery(query = {}) {
       invalid(`Query parameter tidak didukung: ${key}`);
     }
 
-    if (
-      typeof value !== "string" ||
-      !value.trim()
-    ) {
+    if (typeof value !== "string" || !value.trim()) {
       invalid(`Query parameter ${key} tidak valid`);
     }
   }
@@ -62,11 +59,7 @@ function buildCatalogQuery(query = {}) {
   }
 
   if (year !== undefined) {
-    if (
-      !/^\d{4}$/.test(year) ||
-      Number(year) < 1888 ||
-      Number(year) > 9999
-    ) {
+    if (!/^\d{4}$/.test(year) || Number(year) < 1888 || Number(year) > 9999) {
       invalid("Tahun tidak valid");
     }
 
@@ -80,9 +73,7 @@ function buildCatalogQuery(query = {}) {
     }
 
     conditions.push("m.is_premium = ?");
-    params.push(
-      premium === "true" || premium === "1" ? 1 : 0
-    );
+    params.push(premium === "true" || premium === "1" ? 1 : 0);
   }
 
   if (search !== undefined) {
@@ -115,9 +106,7 @@ function buildCatalogQuery(query = {}) {
     (sortBy === "id" ? "" : ", m.id ASC");
 
   return {
-    where: conditions.length
-      ? " AND " + conditions.join(" AND ")
-      : "",
+    where: conditions.length ? " AND " + conditions.join(" AND ") : "",
     params,
     orderBy,
   };

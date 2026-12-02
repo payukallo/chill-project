@@ -1,7 +1,7 @@
 import "../assets/styles/emailVerification.css";
 import "../assets/styles/passwordReset.css";
-
 import axios from "axios";
+import { Logo } from "../login-regis/Logo";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
@@ -14,8 +14,6 @@ import {
   CircleAlert,
 } from "lucide-react";
 
-import { Logo } from "../login-regis/Logo";
-
 import {
   resetPassword,
   isValidResetToken,
@@ -25,16 +23,14 @@ import {
 type ResetView = "form" | "success" | "invalid";
 
 function getInitialToken() {
-  return new URLSearchParams(
-    window.location.hash.slice(1),
-  ).get("token") ?? "";
+  return new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
 }
 
 export default function ResetPasswordPage() {
   const [token, setToken] = useState(getInitialToken);
 
-  const [view, setView] = useState<ResetView>(
-    () => isValidResetToken(token) ? "form" : "invalid",
+  const [view, setView] = useState<ResetView>(() =>
+    isValidResetToken(token) ? "form" : "invalid",
   );
 
   const [password, setPassword] = useState("");
@@ -55,8 +51,7 @@ export default function ResetPasswordPage() {
       window.history.replaceState(
         window.history.state,
         "",
-        window.location.pathname +
-          window.location.search,
+        window.location.pathname + window.location.search,
       );
     }
   }, []);
@@ -65,12 +60,7 @@ export default function ResetPasswordPage() {
     if (!retryAt) return;
 
     const update = () => {
-      setCooldown(
-        Math.max(
-          0,
-          Math.ceil((retryAt - Date.now()) / 1000),
-        ),
-      );
+      setCooldown(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
     };
 
     update();
@@ -80,9 +70,7 @@ export default function ResetPasswordPage() {
     return () => window.clearInterval(timer);
   }, [retryAt]);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (requestInProgress.current || cooldown > 0) {
@@ -98,8 +86,8 @@ export default function ResetPasswordPage() {
     if (!isValidResetPassword(password)) {
       setMessage(
         "Kata sandi minimal 8 karakter, maksimal 72 bytes, " +
-        "dan wajib mengandung huruf besar, huruf kecil, " +
-        "angka, serta simbol.",
+          "dan wajib mengandung huruf besar, huruf kecil, " +
+          "angka, serta simbol.",
       );
       return;
     }
@@ -123,40 +111,28 @@ export default function ResetPasswordPage() {
         const status = error.response?.status;
         const code = error.response?.data?.code;
 
-        if (
-          status === 400 &&
-          code === "INVALID_RESET_TOKEN"
-        ) {
+        if (status === 400 && code === "INVALID_RESET_TOKEN") {
           setToken("");
           setView("invalid");
-        } else if (
-          status === 400 &&
-          code === "INVALID_NEW_PASSWORD"
-        ) {
-          setMessage(
-            "Kata sandi baru tidak memenuhi persyaratan.",
-          );
+        } else if (status === 400 && code === "INVALID_NEW_PASSWORD") {
+          setMessage("Kata sandi baru tidak memenuhi persyaratan.");
         } else if (status === 429) {
-          const retry = Number(
-            error.response?.headers?.["retry-after"],
-          );
+          const retry = Number(error.response?.headers?.["retry-after"]);
 
           const seconds =
-            Number.isFinite(retry) && retry > 0
-              ? Math.ceil(retry)
-              : 60;
+            Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : 60;
 
           setCooldown(seconds);
           setRetryAt(Date.now() + seconds * 1000);
 
           setMessage(
             "Terlalu banyak percobaan. " +
-            "Silakan tunggu sebelum mencoba lagi.",
+              "Silakan tunggu sebelum mencoba lagi.",
           );
         } else {
           setMessage(
             "Reset kata sandi belum dapat diselesaikan. " +
-            "Silakan coba kembali.",
+              "Silakan coba kembali.",
           );
         }
       } else {
@@ -204,9 +180,7 @@ export default function ResetPasswordPage() {
               onSubmit={handleSubmit}
               aria-busy={busy}
             >
-              <label htmlFor="reset-password">
-                Kata Sandi Baru
-              </label>
+              <label htmlFor="reset-password">Kata Sandi Baru</label>
 
               <div className="reset-password-wrapper">
                 <input
@@ -214,9 +188,7 @@ export default function ResetPasswordPage() {
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   value={password}
-                  onChange={event =>
-                    setPassword(event.target.value)
-                  }
+                  onChange={(event) => setPassword(event.target.value)}
                   disabled={busy}
                   maxLength={72}
                   required
@@ -225,7 +197,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="button"
                   className="reset-password-toggle"
-                  onClick={() => setShowPassword(prev => !prev)}
+                  onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={
                     showPassword
                       ? "Sembunyikan kata sandi baru"
@@ -233,23 +205,16 @@ export default function ResetPasswordPage() {
                   }
                   aria-pressed={showPassword}
                 >
-                  {showPassword ? (
-                    <Eye size={20} />
-                  ) : (
-                    <EyeOff size={20} />
-                  )}
+                  {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
 
               <small className="reset-password-hint">
-                Minimal 8 karakter, maksimal 72 bytes.
-                Gunakan huruf besar, huruf kecil,
-                angka, dan simbol.
+                Minimal 8 karakter, maksimal 72 bytes. Gunakan huruf besar,
+                huruf kecil, angka, dan simbol.
               </small>
 
-              <label htmlFor="reset-confirmation">
-                Konfirmasi Kata Sandi
-              </label>
+              <label htmlFor="reset-confirmation">Konfirmasi Kata Sandi</label>
 
               <div className="reset-password-wrapper">
                 <input
@@ -257,9 +222,7 @@ export default function ResetPasswordPage() {
                   type={showConfirmation ? "text" : "password"}
                   autoComplete="new-password"
                   value={confirmation}
-                  onChange={event =>
-                    setConfirmation(event.target.value)
-                  }
+                  onChange={(event) => setConfirmation(event.target.value)}
                   disabled={busy}
                   maxLength={72}
                   required
@@ -268,9 +231,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="button"
                   className="reset-password-toggle"
-                  onClick={() =>
-                    setShowConfirmation(prev => !prev)
-                  }
+                  onClick={() => setShowConfirmation((prev) => !prev)}
                   aria-label={
                     showConfirmation
                       ? "Sembunyikan konfirmasi kata sandi"
@@ -278,11 +239,7 @@ export default function ResetPasswordPage() {
                   }
                   aria-pressed={showConfirmation}
                 >
-                  {showConfirmation ? (
-                    <Eye size={20} />
-                  ) : (
-                    <EyeOff size={20} />
-                  )}
+                  {showConfirmation ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
 
@@ -300,18 +257,12 @@ export default function ResetPasswordPage() {
             </form>
 
             {message && (
-              <div
-                className="verification-message error"
-                role="alert"
-              >
+              <div className="verification-message error" role="alert">
                 {message}
               </div>
             )}
 
-            <Link
-              className="verification-secondary"
-              to="/forgot-password"
-            >
+            <Link className="verification-secondary" to="/forgot-password">
               Minta Link Reset Baru
             </Link>
           </>
@@ -328,14 +279,11 @@ export default function ResetPasswordPage() {
             <h1>Reset Berhasil</h1>
 
             <p>
-              Kata sandi berhasil diperbarui.
-              Seluruh sesi lama akun yang direset
-              tidak lagi berlaku.
+              Kata sandi berhasil diperbarui. Seluruh sesi lama akun yang
+              direset tidak lagi berlaku.
             </p>
 
-            <p>
-              Silakan masuk menggunakan kata sandi baru.
-            </p>
+            <p>Silakan masuk menggunakan kata sandi baru.</p>
 
             <button
               type="button"
@@ -346,8 +294,8 @@ export default function ResetPasswordPage() {
             </button>
 
             <small>
-              Tombol Masuk Kembali juga akan mengakhiri
-              sesi lokal yang sedang aktif di browser ini.
+              Tombol Masuk Kembali juga akan mengakhiri sesi lokal yang sedang
+              aktif di browser ini.
             </small>
           </>
         )}
@@ -362,10 +310,7 @@ export default function ResetPasswordPage() {
 
             <h1>Link Tidak Valid</h1>
 
-            <p>
-              Link reset tidak valid, kedaluwarsa,
-              atau sudah digunakan.
-            </p>
+            <p>Link reset tidak valid, kedaluwarsa, atau sudah digunakan.</p>
 
             <Link
               className="verification-primary reset-link-button"
@@ -375,8 +320,8 @@ export default function ResetPasswordPage() {
             </Link>
 
             <small>
-              Jika halaman dimuat ulang, buka kembali
-              link reset dari email Anda.
+              Jika halaman dimuat ulang, buka kembali link reset dari email
+              Anda.
             </small>
           </>
         )}

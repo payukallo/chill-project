@@ -47,18 +47,10 @@ api.interceptors.response.use(
     const isPasswordConfirmationFailure =
       status === 401 &&
       method === "patch" &&
-      (
-        (
-          requestUrl === "/users/profile" &&
-          responseMessage ===
-            "Password konfirmasi tidak benar"
-        ) ||
-        (
-          requestUrl === "/users/change-password" &&
-          responseMessage ===
-            "Password lama tidak benar"
-        )
-      );
+      ((requestUrl === "/users/profile" &&
+        responseMessage === "Password konfirmasi tidak benar") ||
+        (requestUrl === "/users/change-password" &&
+          responseMessage === "Password lama tidak benar"));
 
     if (isPasswordConfirmationFailure) {
       return Promise.reject(error);

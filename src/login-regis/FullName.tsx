@@ -1,6 +1,6 @@
 export function FullName() {
   return (
-    <div className="fullname-register">
+    <div className="user-name body-large-medium">
       <label htmlFor="fullname" className="body-large-medium">
         Nama Lengkap
       </label>

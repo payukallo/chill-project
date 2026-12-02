@@ -16,24 +16,19 @@ const verificationApi = axios.create({
 });
 
 export async function verifyEmail(token: string) {
-  const response =
-    await verificationApi.post<IVerificationResponse>(
-      "/users/verify-email",
-      { token },
-    );
+  const response = await verificationApi.post<IVerificationResponse>(
+    "/users/verify-email",
+    { token },
+  );
 
   return response.data;
 }
 
-export async function resendVerification(
-  email: string,
-  password: string,
-) {
-  const response =
-    await verificationApi.post<IVerificationResponse>(
-      "/users/resend-verification",
-      { email, password },
-    );
+export async function resendVerification(email: string, password: string) {
+  const response = await verificationApi.post<IVerificationResponse>(
+    "/users/resend-verification",
+    { email, password },
+  );
 
   return response.data;
 }

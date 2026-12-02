@@ -20,9 +20,7 @@ export function AdminRoute() {
   }
 
   try {
-    const user = JSON.parse(
-      localStorage.getItem("user") || "null",
-    );
+    const user = JSON.parse(localStorage.getItem("user") || "null");
 
     if (user?.role !== "admin") {
       return <Navigate to="/" replace />;

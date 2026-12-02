@@ -83,10 +83,7 @@ function hashIdentity(identity) {
     throw new Error("Rate limit secret unavailable");
   }
 
-  return createHmac(
-    "sha256",
-    process.env.JWT_SECRET,
-  )
+  return createHmac("sha256", process.env.JWT_SECRET)
     .update(`chill:ratelimit:v1:${identity}`)
     .digest("hex");
 }
@@ -110,9 +107,7 @@ function normalizeEmail(value) {
 function getEmailIdentity(req) {
   const email = normalizeEmail(req.body?.email);
 
-  return email
-    ? hashIdentity(`email:${email}`)
-    : null;
+  return email ? hashIdentity(`email:${email}`) : null;
 }
 
 function getLoginIdentity(req) {
@@ -181,8 +176,7 @@ const createRateLimitMiddleware = (
         res.set("Cache-Control", "no-store");
 
         return res.status(503).json({
-          message:
-            "Layanan autentikasi sementara tidak tersedia",
+          message: "Layanan autentikasi sementara tidak tersedia",
         });
       }
 
@@ -208,48 +202,40 @@ const createRateLimitMiddleware = (
 };
 
 module.exports = {
-  loginIdentityLimiter:
-    createRateLimitMiddleware(
-      loginIdentityLimiter,
-      getLoginIdentity,
-      true,
-    ),
+  loginIdentityLimiter: createRateLimitMiddleware(
+    loginIdentityLimiter,
+    getLoginIdentity,
+    true,
+  ),
 
-  forgotEmailLimiter:
-    createRateLimitMiddleware(
-      forgotEmailLimiter,
-      getEmailIdentity,
-      true,
-    ),
+  forgotEmailLimiter: createRateLimitMiddleware(
+    forgotEmailLimiter,
+    getEmailIdentity,
+    true,
+  ),
 
-  resendEmailLimiter:
-    createRateLimitMiddleware(
-      resendEmailLimiter,
-      getEmailIdentity,
-      true,
-    ),
+  resendEmailLimiter: createRateLimitMiddleware(
+    resendEmailLimiter,
+    getEmailIdentity,
+    true,
+  ),
 
-  changeEmailAccountLimiter:
-    createRateLimitMiddleware(
-      changeEmailAccountLimiter,
-      getAccountIdentity,
-    ),
+  changeEmailAccountLimiter: createRateLimitMiddleware(
+    changeEmailAccountLimiter,
+    getAccountIdentity,
+  ),
 
-  changePasswordAccountLimiter:
-    createRateLimitMiddleware(
-      changePasswordAccountLimiter,
-      getAccountIdentity,
-    ),
-  forgotPasswordLimiter:
-    createRateLimitMiddleware(forgotPasswordLimiter),
-  resetPasswordLimiter:
-    createRateLimitMiddleware(resetPasswordLimiter),
-  verifyEmailLimiter:
-    createRateLimitMiddleware(verifyEmailLimiter),
-  resendVerificationLimiter:
-    createRateLimitMiddleware(resendVerificationLimiter),
-  changeEmailLimiter:
-    createRateLimitMiddleware(changeEmailLimiter),
+  changePasswordAccountLimiter: createRateLimitMiddleware(
+    changePasswordAccountLimiter,
+    getAccountIdentity,
+  ),
+  forgotPasswordLimiter: createRateLimitMiddleware(forgotPasswordLimiter),
+  resetPasswordLimiter: createRateLimitMiddleware(resetPasswordLimiter),
+  verifyEmailLimiter: createRateLimitMiddleware(verifyEmailLimiter),
+  resendVerificationLimiter: createRateLimitMiddleware(
+    resendVerificationLimiter,
+  ),
+  changeEmailLimiter: createRateLimitMiddleware(changeEmailLimiter),
   loginLimiter: createRateLimitMiddleware(loginLimiter),
   registerLimiter: createRateLimitMiddleware(registerLimiter),
 };

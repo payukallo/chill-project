@@ -61,21 +61,14 @@ export default function RegisterPage() {
       return;
     }
 
-    if (
-      username.length < 3 ||
-      username.length > 50 ||
-      username.includes("@")
-    ) {
+    if (username.length < 3 || username.length > 50 || username.includes("@")) {
       alert(
-        "Username harus terdiri dari 3-50 karakter dan tidak boleh mengandung @!"
+        "Username harus terdiri dari 3-50 karakter dan tidak boleh mengandung @!",
       );
       return;
     }
 
-    if (
-      password.length < 8 ||
-      new TextEncoder().encode(password).length > 72
-    ) {
+    if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
       alert("Kata sandi minimal 8 karakter dan maksimal 72 bytes!");
       return;
     }
@@ -116,7 +109,7 @@ export default function RegisterPage() {
       if (response.data.emailVerificationRequired) {
         if (!response.data.emailSent) {
           alert(
-            "Registrasi berhasil, tetapi email belum berhasil dikirim. Silakan gunakan Kirim Ulang Email."
+            "Registrasi berhasil, tetapi email belum berhasil dikirim. Silakan gunakan Kirim Ulang Email.",
           );
         }
 

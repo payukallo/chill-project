@@ -5,16 +5,11 @@ const TOKEN_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function hashToken(token) {
-  return createHash("sha256")
-    .update(token.toLowerCase(), "utf8")
-    .digest("hex");
+  return createHash("sha256").update(token.toLowerCase(), "utf8").digest("hex");
 }
 
 function isValidToken(token) {
-  return (
-    typeof token === "string" &&
-    TOKEN_PATTERN.test(token)
-  );
+  return typeof token === "string" && TOKEN_PATTERN.test(token);
 }
 
 async function createVerificationToken() {
@@ -33,8 +28,7 @@ function getVerificationUrl(token) {
     throw new Error("Invalid verification token");
   }
 
-  const configuredOrigin =
-    process.env.EMAIL_VERIFICATION_ORIGIN;
+  const configuredOrigin = process.env.EMAIL_VERIFICATION_ORIGIN;
 
   if (!configuredOrigin) {
     throw new Error("Missing verification origin");
@@ -43,8 +37,7 @@ function getVerificationUrl(token) {
   const origin = new URL(configuredOrigin);
 
   const isLocal =
-    origin.hostname === "localhost" ||
-    origin.hostname === "127.0.0.1";
+    origin.hostname === "localhost" || origin.hostname === "127.0.0.1";
 
   if (
     (origin.protocol !== "https:" &&
@@ -66,13 +59,17 @@ function getVerificationUrl(token) {
 }
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[char]);
+  return String(value).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
 }
 
 async function sendVerificationEmail(email, token) {
@@ -120,10 +117,7 @@ async function sendVerificationEmail(email, token) {
     `,
   });
 
-  if (
-    result.accepted?.length !== 1 ||
-    result.rejected?.length !== 0
-  ) {
+  if (result.accepted?.length !== 1 || result.rejected?.length !== 0) {
     throw new Error("Verification email not accepted");
   }
 

@@ -16,10 +16,7 @@ const errorHandler = (err, req, res, next) => {
   }
 
   // Pertahankan kontrak Premium Protection.
-  if (
-    err.code === "PREMIUM_REQUIRED" &&
-    Number(err.statusCode) === 403
-  ) {
+  if (err.code === "PREMIUM_REQUIRED" && Number(err.statusCode) === 403) {
     return res.status(403).json({
       status: "fail",
       code: "PREMIUM_REQUIRED",
@@ -43,23 +40,17 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
-  const candidate = Number(
-    err.statusCode ?? err.status ?? 500
-  );
+  const candidate = Number(err.statusCode ?? err.status ?? 500);
 
   const statusCode =
-    Number.isInteger(candidate) &&
-    candidate >= 400 &&
-    candidate <= 599
+    Number.isInteger(candidate) && candidate >= 400 && candidate <= 599
       ? candidate
       : 500;
 
   // Jangan mencetak raw error, SQL, stack,
   // request body, header, atau credential.
   if (statusCode >= 500) {
-    console.error(
-      `[ErrorHandler] Request failed | HTTP ${statusCode}`
-    );
+    console.error(`[ErrorHandler] Request failed | HTTP ${statusCode}`);
   }
 
   const safeMessages = {
@@ -88,17 +79,16 @@ const errorHandler = (err, req, res, next) => {
   ) {
     message = "Origin tidak diizinkan oleh CORS";
   } else {
-    message =
-      safeMessages[statusCode] ||
-      "Permintaan tidak dapat diproses";
+    message = safeMessages[statusCode] || "Permintaan tidak dapat diproses";
   }
 
   return res.status(statusCode).json({
-    status: statusCode >= 500
-      ? "error"
-      : err instanceof AppError && err.status === "fail"
-        ? "fail"
-        : "error",
+    status:
+      statusCode >= 500
+        ? "error"
+        : err instanceof AppError && err.status === "fail"
+          ? "fail"
+          : "error",
     message,
   });
 };

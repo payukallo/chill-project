@@ -21,10 +21,7 @@ function hashResetToken(token) {
   }
 
   return createHash("sha256")
-    .update(
-      `chill:password-reset:v1:${token.toLowerCase()}`,
-      "utf8",
-    )
+    .update(`chill:password-reset:v1:${token.toLowerCase()}`, "utf8")
     .digest("hex");
 }
 
@@ -44,8 +41,7 @@ function getResetPasswordUrl(token) {
     throw new Error("Invalid password reset token");
   }
 
-  const configuredOrigin =
-    process.env.EMAIL_VERIFICATION_ORIGIN;
+  const configuredOrigin = process.env.EMAIL_VERIFICATION_ORIGIN;
 
   if (!configuredOrigin) {
     throw new Error("Missing password reset origin");
@@ -54,14 +50,11 @@ function getResetPasswordUrl(token) {
   const origin = new URL(configuredOrigin);
 
   const isLocal =
-    origin.hostname === "localhost" ||
-    origin.hostname === "127.0.0.1";
+    origin.hostname === "localhost" || origin.hostname === "127.0.0.1";
 
   if (
-    (
-      origin.protocol !== "https:" &&
-      !(isLocal && origin.protocol === "http:")
-    ) ||
+    (origin.protocol !== "https:" &&
+      !(isLocal && origin.protocol === "http:")) ||
     origin.username ||
     origin.password ||
     origin.pathname !== "/" ||
@@ -71,10 +64,7 @@ function getResetPasswordUrl(token) {
     throw new Error("Invalid password reset origin");
   }
 
-  const url = new URL(
-    "/reset-password",
-    origin.origin,
-  );
+  const url = new URL("/reset-password", origin.origin);
 
   url.hash = new URLSearchParams({
     token,
@@ -86,13 +76,14 @@ function getResetPasswordUrl(token) {
 function escapeHtml(value) {
   return String(value).replace(
     /[&<>"']/g,
-    char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    })[char],
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
   );
 }
 
@@ -177,10 +168,7 @@ async function sendPasswordResetEmail(email, token) {
     `,
   });
 
-  if (
-    result.accepted?.length !== 1 ||
-    result.rejected?.length !== 0
-  ) {
+  if (result.accepted?.length !== 1 || result.rejected?.length !== 0) {
     throw new Error("Password reset email not accepted");
   }
 

@@ -15,24 +15,19 @@ const passwordResetApi = axios.create({
 });
 
 export async function forgotPassword(email: string) {
-  const response =
-    await passwordResetApi.post<IPasswordResetResponse>(
-      "/users/forgot-password",
-      { email },
-    );
+  const response = await passwordResetApi.post<IPasswordResetResponse>(
+    "/users/forgot-password",
+    { email },
+  );
 
   return response.data;
 }
 
-export async function resetPassword(
-  token: string,
-  newPassword: string,
-) {
-  const response =
-    await passwordResetApi.post<IPasswordResetResponse>(
-      "/users/reset-password",
-      { token, newPassword },
-    );
+export async function resetPassword(token: string, newPassword: string) {
+  const response = await passwordResetApi.post<IPasswordResetResponse>(
+    "/users/reset-password",
+    { token, newPassword },
+  );
 
   return response.data;
 }
