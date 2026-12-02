@@ -319,7 +319,7 @@ export default function ResetPasswordPage() {
               Minta Link Reset Baru
             </Link>
 
-            <small>
+            <small className="body-medium-regular">
               Jika halaman dimuat ulang, buka kembali link reset dari email
               Anda.
             </small>
