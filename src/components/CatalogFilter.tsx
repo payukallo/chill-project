@@ -309,9 +309,9 @@ export function CatalogFilter({
         </div>
       )}
 
-      {loading && <p role="status">Mencari katalog...</p>}
+      {loading && <p className="loading-filter" role="status">Mencari katalog...</p>}
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="loading-filter" role="alert">{error}</p>}
 
       {!loading && !error && results !== null && (
         <div className="catalog-filter-results">

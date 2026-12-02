@@ -451,4 +451,8 @@
   .navlink-profile {
     display: none;
   }
+
+  .profile-password-wrapper input {
+    height: 30px;
+  }
 }

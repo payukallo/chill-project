@@ -4,7 +4,6 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-bottom: 16px;
   color: #fff;
 }
 
@@ -68,6 +67,7 @@
 .catalog-search-panel,
 .catalog-filter-panel {
   margin-top: 12px;
+  padding: 0 80px;
 }
 
 .catalog-search-input {
@@ -131,6 +131,10 @@
   font: inherit;
 }
 
+.loading-filter {
+  padding: 0 80px;
+}
+
 .catalog-panel-actions button {
   flex: 1;
 }
@@ -174,10 +178,11 @@
 .catalog-reset-link {
   display: inline-flex;
   align-items: center;
+  padding: 6px 12px;
+  border-radius: 16px;
   gap: 6px;
-  border: 0;
-  background: transparent;
-  color: #c1c2c4;
+  border: none;
+  background: var(--primary-color-300);
   cursor: pointer;
 }
 
@@ -186,8 +191,9 @@
   min-width: 0;
 }
 
-.catalog-filter-results > p {
-  margin-bottom: 12px;
+.catalog-filter-results > p,
+.catalog-active-filters {
+  padding: 0 80px;
 }
 
 .catalog-search-input input:focus-visible {
@@ -201,7 +207,21 @@
 
 @media (max-width: 580px) {
   .catalog-filter-section {
-    gap: 12px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .catalog-filter-section p {
+    padding: 0 20px;
+  }
+
+  .catalog-toolbar,
+  .catalog-search-panel {
+    margin-top: 12px;
+    padding: 5px 20px;
+  }
+
+  .catalog-search-panel {
+    margin-top: 5px;
   }
 
   .catalog-toolbar-actions {
@@ -212,13 +232,14 @@
   .catalog-filter-button,
   .catalog-primary-button,
   .catalog-secondary-button {
-    min-height: 36px;
-    padding: 8px 12px;
+    min-height: 24px;
+    max-height: 24px;
+    padding: 6px 8px;
     font-size: 12px;
   }
 
   .catalog-icon-button {
-    width: 36px;
+    width: 24px;
     padding: 6px;
   }
 
@@ -228,6 +249,17 @@
     padding: 12px;
   }
 
+  .catalog-active-filters span {
+    display: flex;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .catalog-active-filters {
+    padding: 0 18px;
+  }
+
   .catalog-filter-fields {
     gap: 10px;
     margin: 12px 0;
@@ -235,7 +267,14 @@
 
   .catalog-filter-fields label,
   .catalog-filter-fields select,
-  .catalog-search-input input {
+  .catalog-search-input input,
+  .catalog-reset-link {
     font-size: 12px;
+  }
+
+  .catalog-search-input {
+    min-height: 28px;
+    max-height: 28px;
+    padding: 6px 8px;
   }
 }
