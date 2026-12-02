@@ -262,7 +262,7 @@ export default function ResetPasswordPage() {
               </div>
             )}
 
-            <Link className="verification-secondary" to="/forgot-password">
+            <Link className="verification-secondary body-medium-regular" to="/forgot-password">
               Minta Link Reset Baru
             </Link>
           </>
