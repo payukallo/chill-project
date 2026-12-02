@@ -171,9 +171,9 @@ export default function ResetPasswordPage() {
               aria-hidden="true"
             />
 
-            <h1>Reset Kata Sandi</h1>
+            <p className="heading-2">Reset Kata Sandi</p>
 
-            <p>Buat kata sandi baru untuk akun Chill Anda.</p>
+            <p className="body-medium-regular">Buat kata sandi baru untuk akun Chill Anda.</p>
 
             <form
               className="verification-form"
@@ -276,14 +276,14 @@ export default function ResetPasswordPage() {
               aria-hidden="true"
             />
 
-            <h1>Reset Berhasil</h1>
+            <p className="heading-2">Reset Berhasil</p>
 
-            <p>
+            <p className="body-medium-regular">
               Kata sandi berhasil diperbarui. Seluruh sesi lama akun yang
               direset tidak lagi berlaku.
             </p>
 
-            <p>Silakan masuk menggunakan kata sandi baru.</p>
+            <p className="body-medium-regular">Silakan masuk menggunakan kata sandi baru.</p>
 
             <button
               type="button"
@@ -308,12 +308,12 @@ export default function ResetPasswordPage() {
               aria-hidden="true"
             />
 
-            <h1>Link Tidak Valid</h1>
+            <p className="heading-2">Link Tidak Valid</p>
 
-            <p>Link reset tidak valid, kedaluwarsa, atau sudah digunakan.</p>
+            <p className="body-medium-regular">Link reset tidak valid, kedaluwarsa, atau sudah digunakan.</p>
 
             <Link
-              className="verification-primary reset-link-button"
+              className="verification-primary reset-link-button body-medium-regular"
               to="/forgot-password"
             >
               Minta Link Reset Baru
