@@ -109,6 +109,17 @@
   cursor: pointer;
 }
 
+.email-verification-card .password-input-wrapper button {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #ffffff;
+}
+
 .verification-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -155,6 +166,12 @@
     font-size: 12px;
   }
 
+  .email-verification-card .verification-address,
+  .email-verification-card .verification-primary,
+  .email-verification-card .verification-secondary {
+    font-size: 14px;
+  }
+
   .verification-message {
     font-size: 10px;
   }
@@ -165,6 +182,11 @@
     border-radius: 16px;
     padding: 24px 20px;
     gap: 12px;
+  }
+
+  .email-verification-card .password-input-wrapper button {
+    right: 8px;
+    top: 50%;
   }
 
   .email-verification-card button,

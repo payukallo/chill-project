@@ -1,5 +1,7 @@
+import "../assets/styles/passwordReset.css";
 import "../assets/styles/emailVerification.css";
 import axios from "axios";
+import { Eye, EyeOff } from "lucide-react";
 import { Logo } from "../login-regis/Logo";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -52,6 +54,7 @@ export default function VerifyEmailPage() {
     typeof location.state?.email === "string" ? location.state.email : "",
   );
 
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -217,19 +220,23 @@ export default function VerifyEmailPage() {
           <>
             <Mail className="verification-icon" size={52} aria-hidden="true" />
 
-            <h1>Periksa Email Anda</h1>
+            <h2 className="heading-2">Periksa Email Anda</h2>
 
-            <p>Buka link verifikasi yang dikirim ke alamat email Anda.</p>
+            <p className="body-large-medium">
+              Buka link verifikasi yang dikirim ke alamat email Anda.
+            </p>
 
-            {email && <strong className="verification-address">{email}</strong>}
+            {email && (
+              <strong className="verification-address ">{email}</strong>
+            )}
 
-            <p>
+            <p className="body-large-medium">
               Belum menerima email? Periksa folder Spam atau minta pengiriman
               ulang.
             </p>
 
             <button
-              className="verification-primary"
+              className="verification-primary "
               type="button"
               onClick={openResend}
             >
@@ -246,9 +253,11 @@ export default function VerifyEmailPage() {
               aria-hidden="true"
             />
 
-            <h1>Verifikasi Email</h1>
+            <h2 className="heading-2">Verifikasi Email</h2>
 
-            <p>Konfirmasi alamat email untuk akun Chill Anda.</p>
+            <p className="body-large-medium">
+              Konfirmasi alamat email untuk akun Chill Anda.
+            </p>
 
             <button
               className="verification-primary"
@@ -277,9 +286,9 @@ export default function VerifyEmailPage() {
               aria-hidden="true"
             />
 
-            <h1>Verifikasi Berhasil</h1>
+            <h2 className="heading-2">Verifikasi Berhasil</h2>
 
-            <p>
+            <p className="body-large-medium">
               Email Anda berhasil diverifikasi. Silakan lanjutkan ke akun Chill.
             </p>
           </>
@@ -293,9 +302,9 @@ export default function VerifyEmailPage() {
               aria-hidden="true"
             />
 
-            <h1>Link Tidak Valid</h1>
+            <h2 className="heading-2">Link Tidak Valid</h2>
 
-            <p>
+            <p className="body-large-medium">
               Link verifikasi tidak valid, kedaluwarsa, atau sudah digunakan.
             </p>
 
@@ -318,9 +327,11 @@ export default function VerifyEmailPage() {
           <>
             <Mail className="verification-icon" size={52} aria-hidden="true" />
 
-            <h1>Kirim Ulang Email</h1>
+            <h2 className="heading-2">Kirim Ulang Email</h2>
 
-            <p>Masukkan email dan kata sandi akun yang belum diverifikasi.</p>
+            <p className="body-large-medium">
+              Masukkan email dan kata sandi akun yang belum diverifikasi.
+            </p>
 
             <form
               className="verification-form"
@@ -330,6 +341,7 @@ export default function VerifyEmailPage() {
               <label htmlFor="resend-email">Email</label>
 
               <input
+                className="body-large-medium"
                 id="resend-email"
                 type="email"
                 value={email}
@@ -341,16 +353,31 @@ export default function VerifyEmailPage() {
               />
 
               <label htmlFor="resend-password">Kata Sandi</label>
-
-              <input
-                id="resend-password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                autoComplete="current-password"
-                disabled={busy}
-                required
-              />
+              <div className="password-input-wrapper">
+                <input
+                  className="body-large-medium"
+                  id="resend-password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  disabled={busy}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={
+                    showPassword
+                      ? "Sembunyikan kata sandi"
+                      : "Tampilkan kata sandi"
+                  }
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <Eye size={22} /> : <EyeOff size={22} />}
+                </button>
+              </div>
 
               <button
                 className="verification-primary"
