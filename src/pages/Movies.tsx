@@ -136,7 +136,7 @@ export default function MoviesPage() {
           renderResults={(results) => (
             <MoviesContainer
               movies={results}
-              on_click={handleOpenPopupBottom}
+              on_click={handleOpenPopupTop}
               headTitle="Hasil Pencarian"
               history={history}
             />

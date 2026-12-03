@@ -1,11 +1,11 @@
 import "../assets/styles/index.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Navbar } from "../layouts/Navbar";
 import { Footer } from "../layouts/Footer";
 import { Header } from "../components/Header";
 import { ContinueMovie } from "../components/Continue";
 import { MoviesContainer } from "../components/MoviesContainer";
-import { getMovies, getSeries } from "../components/type/MovieApi";
+import { getMovies, getSeries, getAllMedia } from "../components/type/MovieApi";
 import { useContinueWatching } from "../components/hooks/UseContinueWatching";
 import { MoviePopupContent } from "../components/MoviePopupContent";
 import { SeriesPopupContent } from "../components/SeriesPopupContent";
@@ -13,6 +13,7 @@ import type {
   IEpisode,
   IResponseMovie,
 } from "../components/type/IResponMovies";
+import { CatalogFilter } from "../components/CatalogFilter";
 
 export default function HomePage() {
   // ========================================
@@ -26,6 +27,10 @@ export default function HomePage() {
   const [mediaFree, setMediaFree] = useState<IResponseMovie[]>([]);
   const [allMovies, setAllMovies] = useState<IResponseMovie[]>([]);
   const [allSeries, setAllSeries] = useState<IResponseMovie[]>([]);
+  const allMedia = useMemo(
+    () => [...allMovies, ...allSeries],
+    [allMovies, allSeries],
+  );
 
   // ========================================
   // POPUP
@@ -119,10 +124,12 @@ export default function HomePage() {
   // ========================================
 
   const handlePlaySeriesEpisode = (episode: IEpisode) => {
-    if (!selectedSeriesTop?.id) return;
+    const selectedSeries = selectedSeriesTop ?? selectedSeriesBottom;
+
+    if (!selectedSeries?.id) return;
 
     const url =
-      `/watch/${selectedSeriesTop.id}` +
+      `/watch/${selectedSeries.id}` +
       `?type=series&episode=${episode.episode_number}`;
 
     window.open(url, "_blank", "noopener,noreferrer");
@@ -205,6 +212,19 @@ export default function HomePage() {
       />
 
       <div className="content">
+        <CatalogFilter
+          catalog={allMedia}
+          mediaLabel="Film dan Series"
+          fetchCatalog={getAllMedia}
+          renderResults={(results) => (
+            <MoviesContainer
+              movies={results}
+              on_click={handleOpenPopupTop}
+              headTitle="Hasil Pencarian"
+              history={history}
+            />
+          )}
+        />
         <ContinueMovie
           movies={continueAll}
           on_click={handleOpenPopupTop}

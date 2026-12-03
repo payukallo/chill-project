@@ -115,3 +115,44 @@ export async function getSeries(
     throw new Error("Gagal mengambil data series");
   }
 }
+
+export async function getAllMedia(
+  params?: ICatalogQuery,
+): Promise<IResponseMovie[]> {
+  const [movies, series] = await Promise.all([
+    getMovies(params),
+    getSeries(params),
+  ]);
+
+  const allMedia = [...movies, ...series];
+  const sortBy = params?.sortBy ?? "id";
+  const order = params?.order ?? "asc";
+  const direction = order === "desc" ? -1 : 1;
+
+  return allMedia.sort((a, b) => {
+    let comparison = 0;
+
+    switch (sortBy) {
+      case "title":
+        comparison = (a.title ?? "").localeCompare(b.title ?? "", "id", {
+          sensitivity: "base",
+        });
+        break;
+
+      case "rating":
+        comparison = Number(a.rating) - Number(b.rating);
+        break;
+
+      case "year":
+        comparison = a.year - b.year;
+        break;
+
+      case "id":
+      default:
+        comparison = (a.id ?? 0) - (b.id ?? 0);
+        break;
+    }
+
+    return comparison * direction || (a.id ?? 0) - (b.id ?? 0);
+  });
+}

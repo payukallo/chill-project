@@ -309,18 +309,30 @@ export function CatalogFilter({
         </div>
       )}
 
-      {loading && <p className="loading-filter" role="status">Mencari katalog...</p>}
+      {loading && (
+        <p className="loading-filter" role="status">
+          Mencari katalog...
+        </p>
+      )}
 
-      {error && <p className="loading-filter" role="alert">{error}</p>}
+      {error && (
+        <p className="loading-filter" role="alert">
+          {error}
+        </p>
+      )}
 
       {!loading && !error && results !== null && (
         <div className="catalog-filter-results">
-          <p role="status">{results.length} hasil ditemukan</p>
+          <p className="catalog-filter-results-p" role="status">
+            {results.length} hasil ditemukan
+          </p>
 
           {results.length > 0 ? (
             renderResults(results)
           ) : (
-            <p>Tidak ada konten yang sesuai dengan pencarian.</p>
+            <p className="catalog-filter-results-p">
+              Tidak ada konten yang sesuai dengan pencarian.
+            </p>
           )}
         </div>
       )}

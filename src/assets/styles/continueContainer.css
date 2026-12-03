@@ -101,7 +101,10 @@
     height: 195px;
     padding: 0 20px;
     padding-right: 0;
-    margin-top: 20px;
+  }
+
+  .continue-movies .new-episode {
+    width: 75px;
   }
 
   .movie-top {

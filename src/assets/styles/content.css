@@ -3,6 +3,9 @@
 
 .new-episode {
   position: absolute;
+  display: flex;
+  text-align: center;
+  justify-content: center;
   top: 16px;
   left: 16px;
   background-color: var(--primary-color-300);
@@ -49,7 +52,8 @@
   .new-episode {
     top: 7.65px;
     left: 7.65px;
-    padding: 2px 4.8px;
+    padding: 4px;
+    width: 50px;
     border-radius: 12px;
     border: 0.48px;
     font-size: 10px;

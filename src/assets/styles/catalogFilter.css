@@ -9,6 +9,7 @@
 
 .catalog-toolbar {
   padding: 10px 80px;
+  margin-top: 40px;
 }
 
 .catalog-toolbar,
@@ -191,7 +192,7 @@
   min-width: 0;
 }
 
-.catalog-filter-results > p,
+.catalog-filter-results-p,
 .catalog-active-filters {
   padding: 0 80px;
 }
@@ -210,8 +211,10 @@
     gap: 6px;
     font-size: 12px;
   }
-  .catalog-filter-section p {
+
+  .catalog-filter-results-p {
     padding: 0 20px;
+    margin-bottom: 12px;
   }
 
   .catalog-toolbar,
