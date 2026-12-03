@@ -69,6 +69,34 @@
   border: none;
 }
 
+.admin-page .catalog-filter-section > form,
+.admin-page .catalog-filter-results {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-page .catalog-search-input input {
+  border: none;
+}
+
+.admin-page form .catalog-filter-panel {
+  padding: 20px;
+}
+
+.admin-page .catalog-toolbar,
+.admin-page .catalog-filter-section,
+.admin-page .catalog-filter-section > *,
+.admin-page .catalog-filter-results,
+.admin-page .catalog-filter-results-p,
+.admin-page .catalog-filter-section > form,
+.admin-page .catalog-filter-section > form > p,
+.admin-page .catalog-search-panel {
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 0px;
+  gap: 20px;
+}
+
 .admin-page input,
 .admin-page textarea,
 .admin-page button {

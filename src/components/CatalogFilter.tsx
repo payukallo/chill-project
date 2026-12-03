@@ -17,6 +17,7 @@ interface ICatalogFilterProps {
   mediaLabel: string;
   fetchCatalog: (params?: ICatalogQuery) => Promise<IResponseMovie[]>;
   renderResults: (results: IResponseMovie[]) => ReactNode;
+  renderDefault?: () => ReactNode;
 }
 
 type SortOption =
@@ -33,6 +34,7 @@ export function CatalogFilter({
   mediaLabel,
   fetchCatalog,
   renderResults,
+  renderDefault,
 }: ICatalogFilterProps) {
   const searchId = useId();
   const filterId = useId();
@@ -321,7 +323,7 @@ export function CatalogFilter({
         </p>
       )}
 
-      {!loading && !error && results !== null && (
+      {!error && results !== null && (
         <div className="catalog-filter-results">
           <p className="catalog-filter-results-p" role="status">
             {results.length} hasil ditemukan
@@ -336,6 +338,7 @@ export function CatalogFilter({
           )}
         </div>
       )}
+      {!error && results === null && renderDefault?.()}
     </section>
   );
 }

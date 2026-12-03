@@ -1,5 +1,5 @@
 import "../assets/styles/admin.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MovieForm } from "../components/admin/MovieForm";
 import { MovieList } from "../components/admin/MovieList";
 import { SeriesForm } from "../components/admin/SeriesForm";
@@ -7,6 +7,9 @@ import { SeriesList } from "../components/admin/SeriesList";
 import { useAdminMovies } from "../components/hooks/useAdminMovies";
 import { useAdminSeries } from "../components/hooks/useAdminSeries";
 import { Navbar } from "../layouts/Navbar";
+import { CatalogFilter } from "../components/CatalogFilter";
+import type { IResponseMovie } from "../components/type/IResponMovies";
+import { getMovies, getSeries } from "../components/type/MovieApi";
 
 type AdminTab = "movie" | "series";
 
@@ -17,6 +20,9 @@ export default function EditMovieSeries() {
   const uploadLock = useRef(false);
   const [operationBusy, setOperationBusy] = useState(false);
   const operationLock = useRef(false);
+  const [allMovies, setAllMovies] = useState<IResponseMovie[]>([]);
+  const [allSeries, setAllSeries] = useState<IResponseMovie[]>([]);
+  const [catalogRevision, setCatalogRevision] = useState(0);
 
   const runAdminOperation = async (operation: () => Promise<void>) => {
     if (uploadLock.current || operationLock.current) {
@@ -52,6 +58,29 @@ export default function EditMovieSeries() {
 
   const movieAdmin = useAdminMovies();
   const seriesAdmin = useAdminSeries();
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCatalog = async () => {
+      try {
+        const [movies, series] = await Promise.all([getMovies(), getSeries()]);
+
+        if (!active) return;
+
+        setAllMovies(movies);
+        setAllSeries(series);
+      } catch (error) {
+        console.error("Gagal mengambil katalog admin:", error);
+      }
+    };
+
+    void loadCatalog();
+
+    return () => {
+      active = false;
+    };
+  }, [catalogRevision]);
 
   return (
     <div className="admin-page">
@@ -111,7 +140,10 @@ export default function EditMovieSeries() {
                 handleSubmit={(event) => {
                   event.preventDefault();
 
-                  void runAdminOperation(() => movieAdmin.handleSubmit(event));
+                  void runAdminOperation(async () => {
+                    await movieAdmin.handleSubmit(event);
+                    setCatalogRevision((prev) => prev + 1);
+                  });
                 }}
                 resetForm={() => {
                   if (!uploadLock.current && !operationLock.current) {
@@ -119,7 +151,34 @@ export default function EditMovieSeries() {
                   }
                 }}
               />
+              <CatalogFilter
+                key={`movie-${catalogRevision}`}
+                catalog={allMovies}
+                mediaLabel="Film"
+                fetchCatalog={getMovies}
+                renderResults={(results) => (
+                  <MovieList
+                    movies={results.flatMap((result) =>
+                      movieAdmin.movies.filter((item) => item.id === result.id),
+                    )}
+                    onEdit={(item) => {
+                      void runAdminOperation(() =>
+                        movieAdmin.handleEditClick(item),
+                      );
+                    }}
+                    onDelete={(id) => {
+                      void runAdminOperation(async () => {
+                        await movieAdmin.handleDeleteMovie(id);
+                        setCatalogRevision((prev) => prev + 1);
+                      });
+                    }}
+                  />
+                )}
+                renderDefault={() => null}
+              />
+
               <p className="heading-3">Daftar Film</p>
+
               <MovieList
                 movies={movieAdmin.movies}
                 onEdit={(item) => {
@@ -128,9 +187,10 @@ export default function EditMovieSeries() {
                   );
                 }}
                 onDelete={(id) => {
-                  void runAdminOperation(() =>
-                    movieAdmin.handleDeleteMovie(id),
-                  );
+                  void runAdminOperation(async () => {
+                    await movieAdmin.handleDeleteMovie(id);
+                    setCatalogRevision((prev) => prev + 1);
+                  });
                 }}
               />
             </>
@@ -163,7 +223,10 @@ export default function EditMovieSeries() {
                 handleSubmit={(event) => {
                   event.preventDefault();
 
-                  void runAdminOperation(() => seriesAdmin.handleSubmit(event));
+                  void runAdminOperation(async () => {
+                    await seriesAdmin.handleSubmit(event);
+                    setCatalogRevision((prev) => prev + 1);
+                  });
                 }}
                 resetForm={() => {
                   if (!uploadLock.current && !operationLock.current) {
@@ -171,7 +234,36 @@ export default function EditMovieSeries() {
                   }
                 }}
               />
+              <CatalogFilter
+                key={`series-${catalogRevision}`}
+                catalog={allSeries}
+                mediaLabel="Series"
+                fetchCatalog={getSeries}
+                renderResults={(results) => (
+                  <SeriesList
+                    series={results.flatMap((result) =>
+                      seriesAdmin.series.filter(
+                        (item) => item.id === result.id,
+                      ),
+                    )}
+                    onEdit={(item) => {
+                      void runAdminOperation(() =>
+                        seriesAdmin.handleEditClick(item),
+                      );
+                    }}
+                    onDelete={(id) => {
+                      void runAdminOperation(async () => {
+                        await seriesAdmin.handleDeleteSeries(id);
+                        setCatalogRevision((prev) => prev + 1);
+                      });
+                    }}
+                  />
+                )}
+                renderDefault={() => null}
+              />
+
               <p className="heading-3">Daftar Series</p>
+
               <SeriesList
                 series={seriesAdmin.series}
                 onEdit={(item) => {
@@ -180,9 +272,10 @@ export default function EditMovieSeries() {
                   );
                 }}
                 onDelete={(id) => {
-                  void runAdminOperation(() =>
-                    seriesAdmin.handleDeleteSeries(id),
-                  );
+                  void runAdminOperation(async () => {
+                    await seriesAdmin.handleDeleteSeries(id);
+                    setCatalogRevision((prev) => prev + 1);
+                  });
                 }}
               />
             </>
